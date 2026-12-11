@@ -21,13 +21,14 @@ const api = (q: string) =>
 
 /**
  * Photo for a gem that has no Wikipedia title of its own: a nearby Wikipedia article (or a title search) whose name
- * shares a distinctive word with the place, so a gem never borrows the photo of something else.
+ * contains every distinctive word of the place's name, so a gem never borrows the photo of something else.
  */
 function findPhoto(g: Gem): Promise<string | null> {
   let p = cache.get(g.key);
   if (!p) {
     const want = words(g.place.name);
-    const match = (pages: Page[]) => pages.find((x) => x.thumbnail && words(x.title).some((w) => want.includes(w)))?.thumbnail?.source ?? null;
+    // Every distinctive word of the place has to be in the article title ("Beatles Ashram" never takes "The Beatles")
+    const match = (pages: Page[]) => pages.find((x) => { const t = words(x.title); return x.thumbnail && want.every((w) => t.includes(w)); })?.thumbnail?.source ?? null;
     const [lat, lng] = g.place.ll;
     p = want.length === 0
       ? Promise.resolve(null)
