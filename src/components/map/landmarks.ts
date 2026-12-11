@@ -359,7 +359,46 @@ const tiers: Builder = (s, c) => {
   return g;
 };
 
-const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine, tomb, charminar, tiers };
+/** Tall Himalayan palace (Leh Palace): a broad, many-storey block that steps in as it rises, with dark window bands and wooden balconies. Size is the height. */
+const dzong: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), win = mat(shade(c, 0.45)), wood = mat("#6b3f24");
+  const n = 6;
+  let y = 0;
+  for (let i = 0; i < n; i++) {
+    const w = s * (0.75 - i * 0.05), d = s * (0.45 - i * 0.025), h = (s * 0.9) / n;
+    g.add(box(w, h, d, m, 0, y));
+    g.add(box(w * 0.8, h * 0.28, d * 1.01, win, 0, y + h * 0.4));
+    if (i % 2) g.add(box(w * 0.3, h * 0.35, s * 0.03, wood, -w * 0.15, y + h * 0.35, d / 2));
+    y += h;
+  }
+  g.add(box(s * 0.3, s * 0.06, s * 0.22, wood, 0, y));
+  g.add(cyl(s * 0.02, s * 0.08, mat(GOLD, { metalness: 0.5 }), 0, y + s * 0.06, 0, 6));
+  return g;
+};
+
+/** Mahabodhi-style temple: a tall straight-sided pyramidal tower on a plinth, four small corner towers, and a stupa finial. Size is the height. */
+const bodhi: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), d = mat(shade(c, 0.78)), gold = mat(GOLD, { metalness: 0.5 });
+  g.add(box(s * 0.55, s * 0.08, s * 0.55, d));
+  let y = s * 0.08;
+  const n = 8;
+  for (let i = 0; i < n; i++) {
+    const w = s * (0.3 - i * 0.025), h = (s * 0.72) / n;
+    g.add(box(w, h, w, i % 2 ? d : m, 0, y));
+    y += h;
+  }
+  g.add(dome(s * 0.05, gold, 0, y));
+  g.add(cone(s * 0.02, s * 0.1, gold, 0, y + s * 0.04, 0, 6));
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    g.add(box(s * 0.08, s * 0.16, s * 0.08, m, x * s * 0.21, s * 0.08, z * s * 0.21));
+    g.add(cone(s * 0.05, s * 0.08, d, x * s * 0.21, s * 0.24, z * s * 0.21, 4));
+  }
+  return g;
+};
+
+const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine, tomb, charminar, tiers, dzong, bodhi };
 
 export function buildLandmark(kind: ModelKind, size: number, color = "#d9a066"): THREE.Group {
   const g = BUILDERS[kind](size, new THREE.Color(color));
