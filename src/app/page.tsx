@@ -3,6 +3,16 @@ import Hero from "@/components/home/Hero";
 import CityRail from "@/components/home/CityRail";
 import AllCities from "@/components/home/AllCities";
 import HomeGems from "@/components/home/HomeGems";
+import { allGems } from "@/lib/gems";
+import FlyMapLazy from "@/components/home/FlyMapLazy";
+import MonthPicks from "@/components/home/MonthPicks";
+import Moods from "@/components/home/Moods";
+import TrailStrip from "@/components/home/TrailStrip";
+import DishCarousel from "@/components/home/DishCarousel";
+import NightTeaser from "@/components/home/NightTeaser";
+import CostCompare from "@/components/home/CostCompare";
+import { homeCities, homeDishes, homeTrails, landmarkModels, moods, nightCities } from "@/lib/home";
+import { getGuide } from "@/data/guides";
 import { CITIES, getCity } from "@/data";
 import { CITY_CARDS, POPULAR } from "@/data/upcoming";
 import { buildPlan, formatTime } from "@/lib/planner";
@@ -19,20 +29,31 @@ export default function Home() {
   // A real planner run: one Saturday in Jaipur, heritage and food
   const day = buildPlan(jaipur, { days: 1, startWeekday: 6, interests: ["heritage", "food"], pace: "relaxed" }).days[0];
 
+  const cities = homeCities();
+  const trailCount = CITIES.reduce((n, c) => n + (getGuide(c.id)?.trails.length ?? 0), 0);
+
   return (
     <main className="bg-[var(--paper)] text-[var(--ink)]">
-      <Hero />
+      <Hero gems={allGems().length} />
+      <FlyMapLazy cities={cities} models={landmarkModels()} />
+      <HomeGems />
+      <MonthPicks cities={cities} />
+      <Moods moods={moods()} />
 
       <section id="cities" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pt-[clamp(72px,10vw,136px)] pb-[clamp(56px,8vw,96px)]">
         <CityRail cards={popular} counts={counts} total={CITIES.length} />
         <AllCities cards={CITY_CARDS} counts={counts} />
       </section>
 
-      <HomeGems />
+      <TrailStrip trails={homeTrails(14)} total={trailCount} />
+      <div className="h-[clamp(64px,9vw,120px)]" />
+      <DishCarousel dishes={homeDishes(24)} />
+      <NightTeaser cities={nightCities(10)} />
+      <CostCompare cities={cities} />
 
       <section id="guide" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pt-[clamp(72px,10vw,136px)] pb-[clamp(72px,10vw,136px)]">
         <div className="border-b border-[var(--line)] pb-6">
-          <p className="eyebrow">03 · In every city</p>
+          <p className="eyebrow">10 · In every city</p>
           <h2 className="font-display mt-3 max-w-[16ch] text-[clamp(38px,5vw,64px)] leading-[0.98] tracking-[-0.025em]">Plate prices, ticket prices and a day plan</h2>
         </div>
         <div className="mt-10 grid items-start gap-x-10 gap-y-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
