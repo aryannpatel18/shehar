@@ -25,8 +25,9 @@ export class LandmarkLayer implements CustomLayerInterface {
 
   onAdd(map: MLMap, gl: WebGLRenderingContext | WebGL2RenderingContext) {
     this.map = map;
-    this.scene.add(new THREE.HemisphereLight(0xfff3df, 0x8a6a4a, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    this.scene.add(new THREE.AmbientLight(0xfff6ea, 1.1));
+    this.scene.add(new THREE.HemisphereLight(0xfff3df, 0xb08a64, 1.4));
+    const sun = new THREE.DirectionalLight(0xffffff, 2.4);
     sun.position.set(-0.6, 1, -0.4).normalize();
     this.scene.add(sun);
     const now = performance.now();

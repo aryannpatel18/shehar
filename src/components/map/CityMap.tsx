@@ -8,6 +8,9 @@ import type { Plan } from "@/lib/planner";
 import { dioramaStyle } from "./style";
 import { LandmarkLayer } from "./landmarkLayer";
 
+// MapLibre's worker is served from public/ (copied there by scripts/copy-maplibre-worker.mjs)
+maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
+
 const ICON = {
   food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>',
   sight: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-1 2-4 3-4 7h8c0-4-3-5-4-7zM5 10h14v2H5zM6 13h2v7H6zm5 0h2v7h-2zm5 0h2v7h-2zM4 21h16v1H4z"/></svg>',
@@ -36,7 +39,7 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const m = new maplibregl.Map({
       container: box.current,
-      style: dioramaStyle(),
+      style: dioramaStyle(city.places),
       center: city.center,
       zoom: city.zoom - (reduce ? 0 : 2),
       pitch: reduce ? 55 : 0,
@@ -115,7 +118,8 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     if (m.isStyleLoaded() && m.getSource("route")) draw(); else m.once("idle", draw);
   }, [plan, planDay]);
 
-  return <div ref={box} className="absolute inset-0" />;
+  // Inline style: maplibre-gl.css sets position on the container, which would override a Tailwind class
+  return <div ref={box} style={{ position: "absolute", inset: 0 }} />;
 }
 
 /** Soft arcs between stops so the route reads as a journey, not a straight-line graph. */

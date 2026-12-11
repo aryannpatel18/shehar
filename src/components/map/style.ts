@@ -1,4 +1,5 @@
-import type { StyleSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+import type { Place } from "@/data/types";
 
 /**
  * "Diorama" map style on top of OpenFreeMap's free OpenMapTiles vector tiles (no API key).
@@ -19,8 +20,20 @@ export const PALETTE = {
   bldHigh: "#f0c9a0",
 };
 
-export function dioramaStyle(): StyleSpecification {
+/**
+ * Filter that drops OpenStreetMap buildings under each 3D landmark model,
+ * so the model doesn't fight with the real footprint extrusion (z-fighting).
+ */
+function clearUnderLandmarks(places: Place[]): ExpressionSpecification | undefined {
+  const parts = places
+    .filter((p) => p.model && !p.dayTrip)
+    .map((p) => [">", ["distance", { type: "Point", coordinates: [p.ll[1], p.ll[0]] }], p.model!.size * 0.6 + 10] as ExpressionSpecification);
+  return parts.length ? (["all", ...parts] as ExpressionSpecification) : undefined;
+}
+
+export function dioramaStyle(places: Place[] = []): StyleSpecification {
   const P = PALETTE;
+  const keep = clearUnderLandmarks(places);
   return {
     version: 8,
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
@@ -59,6 +72,7 @@ export function dioramaStyle(): StyleSpecification {
       { id: "rail", type: "line", source: "omt", "source-layer": "transportation", filter: ["==", ["get", "class"], "rail"], paint: { "line-color": P.rail, "line-width": 2, "line-dasharray": [3, 2] } },
       {
         id: "buildings", type: "fill-extrusion", source: "omt", "source-layer": "building", minzoom: 13,
+        ...(keep ? { filter: keep } : {}),
         paint: {
           "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, P.bldLow, 30, P.bldHigh, 80, "#e2a77a"],
           "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 13, 0, 14.5, ["*", 1.2, ["coalesce", ["get", "render_height"], 6]]],

@@ -18,12 +18,17 @@ export async function generateMetadata({ params }: PageProps<"/[city]">): Promis
   };
 }
 
-export default async function CityPage({ params }: PageProps<"/[city]">) {
-  const { city } = await params;
-  if (!getCity(city)) notFound();
+export default function CityPage({ params }: PageProps<"/[city]">) {
+  // Params are read inside Suspense so the page shell can prerender (Cache Components)
   return (
     <Suspense>
-      <Explorer cityId={city} />
+      <CityExplorer params={params} />
     </Suspense>
   );
+}
+
+async function CityExplorer({ params }: { params: PageProps<"/[city]">["params"] }) {
+  const { city } = await params;
+  if (!getCity(city)) notFound();
+  return <Explorer cityId={city} />;
 }
