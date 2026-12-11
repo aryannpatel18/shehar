@@ -7,8 +7,11 @@ import type { ModelKind } from "@/data/types";
  */
 type Builder = (size: number, color: THREE.Color) => THREE.Group;
 
-const mat = (c: THREE.ColorRepresentation, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) =>
-  new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.85, metalness: 0, ...opts });
+/** Matte, flat-shaded paper-model material. Shiny parts (gold, aluminium) pass metalness and get a standard material. */
+const mat = (c: THREE.ColorRepresentation, opts: Partial<THREE.MeshStandardMaterialParameters> = {}): THREE.Material =>
+  opts.metalness
+    ? new THREE.MeshStandardMaterial({ color: c, flatShading: true, roughness: 0.4, ...opts })
+    : new THREE.MeshLambertMaterial({ color: c, flatShading: true });
 
 const shade = (c: THREE.Color, k: number) => c.clone().multiplyScalar(k);
 const WHITE = new THREE.Color("#f6efe2");
