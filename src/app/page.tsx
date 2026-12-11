@@ -2,6 +2,7 @@ import Link from "next/link";
 import Hero from "@/components/home/Hero";
 import CityRail from "@/components/home/CityRail";
 import AllCities from "@/components/home/AllCities";
+import HomeGems from "@/components/home/HomeGems";
 import { CITIES, getCity } from "@/data";
 import { CITY_CARDS, POPULAR } from "@/data/upcoming";
 import { buildPlan, formatTime } from "@/lib/planner";
@@ -27,9 +28,11 @@ export default function Home() {
         <AllCities cards={CITY_CARDS} counts={counts} />
       </section>
 
-      <section id="guide" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pb-[clamp(72px,10vw,136px)]">
+      <HomeGems />
+
+      <section id="guide" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pt-[clamp(72px,10vw,136px)] pb-[clamp(72px,10vw,136px)]">
         <div className="border-b border-[var(--line)] pb-6">
-          <p className="eyebrow">02 · In every city</p>
+          <p className="eyebrow">03 · In every city</p>
           <h2 className="font-display mt-3 max-w-[16ch] text-[clamp(38px,5vw,64px)] leading-[0.98] tracking-[-0.025em]">Plate prices, ticket prices and a day plan</h2>
         </div>
         <div className="mt-10 grid items-start gap-x-10 gap-y-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
