@@ -89,6 +89,15 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [snap, setSnap] = useState<Snap>(params.get("place") || params.get("tab") ? "half" : "peek");
   const [sheetH, setSheetH] = useState(0);
   const panel = useRef<HTMLElement>(null);
+  // Width of the desktop side panel (it scales with the window), so the map centres on the open part
+  const [panelW, setPanelW] = useState(560);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el || !desktop) return;
+    const ro = new ResizeObserver(() => setPanelW(el.offsetWidth + 16));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [desktop]);
   const tabBar = useRef<HTMLDivElement>(null);
   // Opening a place or switching tabs: bring the panel back to the top of its content
   useEffect(() => {
@@ -205,7 +214,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
     <div className="relative h-dvh overflow-hidden bg-[var(--paper2)]">
       <div className="absolute inset-0">
         <CityMap city={city} selected={selected} visible={visible} plan={tab === "plan" ? plan : null} planDay={day} onSelect={select}
-          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 560 } : { bottom: sheetH }}
+          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: panelW } : { bottom: sheetH }}
           trail={trailRoute} focus={focusIds && !selected ? focusIds : null} night={night} nightGuide={guide?.night} />
       </div>
 

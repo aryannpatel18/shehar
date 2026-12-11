@@ -211,11 +211,11 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       m.stop();
       if (pts.length === 1) m.flyTo({ center: pts[0], padding: pad.current, zoom: Math.max(m.getZoom(), 15.5), duration: 1400, essential: true });
       else {
-        // Keep the framed box at least 160 px wide and tall, even on small windows behind the panel
+        // The map's own padding already keeps clear of the panel; this adds a margin that still leaves a 160 px box on small windows
         const c = m.getContainer();
         const fit = (room: number, inset: number) => Math.max(0, Math.min(60, (room - inset - 160) / 2));
         const x = fit(c.clientWidth, pad.current.left), y = fit(c.clientHeight, pad.current.bottom);
-        m.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: { top: y, bottom: y + pad.current.bottom, left: x + pad.current.left, right: x }, pitch: modeRef.current === "2d" ? 0 : 50, duration: 1400, maxZoom: 15.5 });
+        m.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: { top: y, bottom: y, left: x, right: x }, pitch: modeRef.current === "2d" ? 0 : 50, duration: 1400, maxZoom: 15.5 });
       }
     };
     if (ready.current) go(); else m.once("load", go);
