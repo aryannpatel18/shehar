@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import type { City, Place } from "@/data/types";
 import { WEEKDAYS } from "@/lib/planner";
+import Gallery from "./Gallery";
 
 export default function PlaceDetail({ city, place, onBack, onPlan }: { city: City; place: Place; onBack: () => void; onPlan: () => void }) {
   const food = place.kind === "food";
@@ -16,6 +17,7 @@ export default function PlaceDetail({ city, place, onBack, onPlan }: { city: Cit
       </div>
       <h2 className="font-display mt-2 text-[32px] leading-[1.05] tracking-tight">{place.name}</h2>
       <p className="text-[var(--mute)]">{place.area}, {city.name}</p>
+      {place.wiki && <Gallery title={place.wiki} name={place.name} />}
       <p className="mt-3">{place.description}</p>
       <dl className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-2 text-[15px]">
         <dt className="text-[var(--mute)]">Price</dt>

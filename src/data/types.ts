@@ -59,6 +59,8 @@ export interface Place {
   model?: Landmark3D;
   /** Override for the Google Maps destination text when name + area + city is ambiguous. */
   mapsQuery?: string;
+  /** English Wikipedia article title, used to load photos from Wikimedia Commons. */
+  wiki?: string;
   description: string;
 }
 
