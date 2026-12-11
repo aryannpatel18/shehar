@@ -11,7 +11,10 @@ import PlaceDetail from "./ui/PlaceDetail";
 import Planner from "./ui/Planner";
 import Search from "./ui/Search";
 
-const CityMap = dynamic(() => import("./map/CityMap"), { ssr: false, loading: () => <div className="grid h-full place-items-center text-white/80">Unfolding the city…</div> });
+// Start downloading the map code as soon as this module loads, in parallel with hydration
+const loadMap = () => import("./map/CityMap");
+if (typeof window !== "undefined") void loadMap();
+const CityMap = dynamic(loadMap, { ssr: false, loading: () => <div className="grid h-full place-items-center text-white/80">Unfolding the city…</div> });
 
 type Filter = "all" | "food" | "sight";
 

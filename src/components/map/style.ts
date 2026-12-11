@@ -1,4 +1,4 @@
-import type { ExpressionSpecification, StyleSpecification } from "maplibre-gl";
+import type { ExpressionSpecification, LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
 import type { Place } from "@/data/types";
 
 /**
@@ -31,7 +31,14 @@ function clearUnderLandmarks(places: Place[]): ExpressionSpecification | undefin
   return parts.length ? (["all", ...parts] as ExpressionSpecification) : undefined;
 }
 
-export function dioramaStyle(places: Place[] = []): StyleSpecification {
+const TERRARIUM = ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"];
+/** AWS Terrain Tiles (terrarium). Hillshade gets its own source: MapLibre warns when it shares one with 3D terrain. */
+const DEM_SOURCES: Record<string, SourceSpecification> = {
+  hillshade: { type: "raster-dem", tiles: TERRARIUM, encoding: "terrarium", tileSize: 256, maxzoom: 13 },
+  dem: { type: "raster-dem", tiles: TERRARIUM, encoding: "terrarium", tileSize: 256, maxzoom: 13, attribution: "Terrain: Mapzen / AWS Terrain Tiles" },
+};
+
+export function dioramaStyle(places: Place[] = [], opts: { hills?: boolean } = {}): StyleSpecification {
   const P = PALETTE;
   const keep = clearUnderLandmarks(places);
   return {
@@ -39,23 +46,8 @@ export function dioramaStyle(places: Place[] = []): StyleSpecification {
     glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
     sources: {
       omt: { type: "vector", url: "https://tiles.openfreemap.org/planet" },
-      // Free AWS Terrain Tiles (terrarium encoding) for hills like Amber and Nahargarh
-      // Same terrain tiles as a second source for hillshade (MapLibre renders best with separate sources)
-      hillshade: {
-        type: "raster-dem",
-        tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-        encoding: "terrarium",
-        tileSize: 256,
-        maxzoom: 14,
-      },
-      dem: {
-        type: "raster-dem",
-        tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-        encoding: "terrarium",
-        tileSize: 256,
-        maxzoom: 14,
-        attribution: "Terrain: Mapzen / AWS Terrain Tiles",
-      },
+      // Terrain tiles load only for cities with hills (Jaipur's Aravallis, for example)
+      ...(opts.hills ? DEM_SOURCES : {}),
     },
     sky: {
       "sky-color": P.table,
@@ -72,7 +64,7 @@ export function dioramaStyle(places: Place[] = []): StyleSpecification {
       { id: "landuse", type: "fill", source: "omt", "source-layer": "landuse", paint: { "fill-color": ["match", ["get", "class"], ["residential", "suburb", "neighbourhood"], P.land2, "#ecd2a8"], "fill-opacity": 0.6 } },
       { id: "park", type: "fill", source: "omt", "source-layer": "park", paint: { "fill-color": P.park, "fill-outline-color": "#8cb86f" } },
       { id: "landcover", type: "fill", source: "omt", "source-layer": "landcover", filter: ["in", ["get", "class"], ["literal", ["grass", "wood", "farmland", "scrub"]]], paint: { "fill-color": ["match", ["get", "class"], "wood", P.wood, P.park], "fill-opacity": 0.7 } },
-      { id: "hillshade", type: "hillshade", source: "hillshade", paint: { "hillshade-shadow-color": "#a2734a", "hillshade-highlight-color": "#fff3dc", "hillshade-exaggeration": 0.35 } },
+      ...(opts.hills ? [{ id: "hillshade", type: "hillshade", source: "hillshade", paint: { "hillshade-shadow-color": "#a2734a", "hillshade-highlight-color": "#fff3dc", "hillshade-exaggeration": 0.35 } } as LayerSpecification] : []),
       { id: "water", type: "fill", source: "omt", "source-layer": "water", paint: { "fill-color": P.water } },
       { id: "waterway", type: "line", source: "omt", "source-layer": "waterway", paint: { "line-color": P.water, "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 15, 8] } },
       { id: "road-case", type: "line", source: "omt", "source-layer": "transportation", filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary", "tertiary", "minor"]]], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": P.roadCase, "line-width": ["interpolate", ["exponential", 1.6], ["zoom"], 10, 1, 16, ["match", ["get", "class"], ["motorway", "trunk", "primary"], 18, ["secondary", "tertiary"], 13, 8]] } },

@@ -40,27 +40,31 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const m = new maplibregl.Map({
       container: box.current,
-      style: dioramaStyle(city.places),
+      style: dioramaStyle(city.places, { hills: !!city.hills }),
       center: city.center,
-      zoom: city.zoom - (reduce ? 0 : 2),
-      pitch: reduce ? 55 : 0,
-      bearing: reduce ? city.bearing ?? 0 : (city.bearing ?? 0) - 60,
+      // Start at the final zoom so only one set of tiles loads; the intro only tilts and turns the camera
+      zoom: city.zoom,
+      pitch: reduce ? 55 : 20,
+      bearing: reduce ? city.bearing ?? 0 : (city.bearing ?? 0) - 35,
       maxPitch: 75,
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      fadeDuration: 150,
       attributionControl: { compact: true, customAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' },
     });
     map.current = m;
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
     m.on("load", () => {
       ready.current = true;
-      m.setTerrain({ source: "dem", exaggeration: 1.3 });
       const l = new LandmarkLayer(city.places);
       layer.current = l;
       m.addLayer(l);
       m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] }, lineMetrics: true });
       m.addLayer({ id: "route-shadow", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#000", "line-opacity": 0.15, "line-width": 10, "line-translate": [3, 4] } });
       m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 6, "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "#3a2fb8", 1, "#e2452b"] } });
-      // Cinematic swoop in
-      if (!reduce) m.flyTo({ center: city.center, zoom: city.zoom, pitch: 58, bearing: city.bearing ?? 0, duration: 3200, curve: 1.2, essential: true });
+      // Intro: tilt into 3D and turn, without changing zoom (no extra tile loads)
+      if (!reduce) m.easeTo({ pitch: 58, bearing: city.bearing ?? 0, duration: 2200, easing: (t) => 1 - Math.pow(1 - t, 3), essential: true });
+      // 3D terrain only for hilly cities, and only once the flat map has drawn, so it never delays first paint
+      if (city.hills) m.once("idle", () => m.setTerrain({ source: "dem", exaggeration: 1.3 }));
     });
 
     city.places.filter((p) => !p.dayTrip).forEach((p, i) => {

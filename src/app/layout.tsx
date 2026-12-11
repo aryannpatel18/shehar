@@ -15,6 +15,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${display.variable} ${text.variable} h-full antialiased`}>
       <head>
         <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://s3.amazonaws.com" />
       </head>
       <body className="min-h-full">{children}</body>
     </html>
