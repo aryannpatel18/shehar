@@ -25,14 +25,14 @@ export default function AllCities({ cards, counts }: { cards: CityCard[]; counts
       <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
         {shown.map((c) => (
           <li key={c.id}>
-            <Link href={`/${c.id}`} className="group flex items-center gap-3 rounded-2xl bg-[var(--card)] p-2.5 pr-4 ring-1 ring-[var(--line)] transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(12,58,66,.5)] hover:ring-[var(--line2)]">
-              <span className="relative grid h-14 w-14 shrink-0 place-items-end overflow-hidden rounded-xl" style={{ background: c.color }}>
+            <Link href={`/${c.id}`} className="group flex items-center gap-2.5 rounded-2xl bg-[var(--card)] p-2 pr-3 sm:gap-3 sm:p-2.5 sm:pr-4 ring-1 ring-[var(--line)] transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(12,58,66,.5)] hover:ring-[var(--line2)]">
+              <span className="relative grid h-12 w-12 shrink-0 sm:h-14 sm:w-14 place-items-end overflow-hidden rounded-xl" style={{ background: c.color }}>
                 <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet" aria-hidden className="h-[86%] w-full transition-transform duration-500 group-hover:-translate-y-0.5">
                   <LandmarkShape kind={c.signature} fill="rgba(255,255,255,.94)" shade="rgba(255,255,255,.6)" detail="rgba(0,0,0,.12)" />
                 </svg>
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-[16px] font-semibold text-[var(--ink)]">{c.name}</span>
+                <span className="block truncate text-[15px] sm:text-[16px] font-semibold text-[var(--ink)]">{c.name}</span>
                 <span className="num block truncate text-[13px] text-[var(--mute)]">{counts[c.id] ? `${counts[c.id].food + counts[c.id].sights} places` : c.state}</span>
               </span>
             </Link>

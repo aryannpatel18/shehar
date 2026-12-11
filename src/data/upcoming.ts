@@ -12,7 +12,7 @@ export const CITY_CARDS: CityCard[] = [
   { id: "udaipur", name: "Udaipur", state: "Rajasthan", signature: "palace", landmark: "City Palace", color: "#2a9d8f", live: true },
   { id: "varanasi", name: "Varanasi", state: "Uttar Pradesh", signature: "temple", landmark: "Kashi Vishwanath", color: "#e07a1f", live: true },
   { id: "amritsar", name: "Amritsar", state: "Punjab", signature: "dome", landmark: "Golden Temple", color: "#c99a2e", live: true },
-  { id: "goa", name: "Goa", state: "Goa", signature: "facade", landmark: "Basilica of Bom Jesus", color: "#e07a3f", live: true },
+  { id: "goa", name: "Goa", state: "Goa", signature: "beach", landmark: "Beaches and old churches", color: "#e07a3f", live: true },
   { id: "shimla", name: "Shimla", state: "Himachal Pradesh", signature: "facade", landmark: "Christ Church", color: "#3f8f6a", live: true },
   { id: "dharamshala", name: "Dharamshala", state: "Himachal Pradesh", signature: "temple", landmark: "Tsuglagkhang", color: "#c2452f", live: true },
   { id: "kolkata", name: "Kolkata", state: "West Bengal", signature: "dome", landmark: "Victoria Memorial", color: "#d4a72c", live: true },
