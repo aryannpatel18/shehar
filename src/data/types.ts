@@ -1,0 +1,75 @@
+/** Kinds of 3D landmark model the map can draw. Each one is a low-poly "diorama" archetype. */
+export type ModelKind =
+  | "fort"
+  | "palace"
+  | "temple"
+  | "dome"
+  | "geodesic"
+  | "gate"
+  | "museum"
+  | "station"
+  | "facade"
+  | "yantra"
+  | "statue"
+  | "tank";
+
+export type Interest = "heritage" | "food" | "museums" | "nature" | "spiritual";
+
+/** Which meals a food spot suits: b = breakfast, l = lunch, s = snack/evening */
+export type Meal = "b" | "l" | "s";
+
+export interface Landmark3D {
+  kind: ModelKind;
+  /** Rough footprint size in metres (longest side). */
+  size: number;
+  /** Rotation in degrees clockwise from north. */
+  rotation?: number;
+  /** Main colour of the model (hex). */
+  color?: string;
+}
+
+export interface Place {
+  id: string;
+  kind: "food" | "sight";
+  name: string;
+  area: string;
+  /** [lat, lng] in WGS84. */
+  ll: [number, number];
+  /** Human-readable price text. */
+  price: string;
+  /** Typical spend per person in INR, null if unknown. */
+  cost: number | null;
+  /** true when the price was seen in a published source. */
+  verified: boolean;
+  /** Where the price came from. */
+  source?: string;
+  hours: string;
+  /** Weekdays closed, 0 = Sunday. */
+  closed: number[];
+  /** Typical visit length in minutes. */
+  minutes: number;
+  /** Planner priority, 1 to 5. */
+  priority?: number;
+  tags: Interest[];
+  meals?: Meal[];
+  /** Best visited in the evening. */
+  evening?: boolean;
+  /** Outside the city: shown as a day trip. */
+  dayTrip?: { label: string };
+  model?: Landmark3D;
+  description: string;
+}
+
+export interface City {
+  id: string;
+  name: string;
+  state: string;
+  tagline: string;
+  /** [lng, lat] for the camera centre. */
+  center: [number, number];
+  zoom: number;
+  bearing?: number;
+  /** Accent colour used on the city card. */
+  accent: string;
+  places: Place[];
+}

@@ -1,0 +1,137 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import * as maplibregl from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import type { City, Place } from "@/data/types";
+import type { Plan } from "@/lib/planner";
+import { dioramaStyle } from "./style";
+import { LandmarkLayer } from "./landmarkLayer";
+
+const ICON = {
+  food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>',
+  sight: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-1 2-4 3-4 7h8c0-4-3-5-4-7zM5 10h14v2H5zM6 13h2v7H6zm5 0h2v7h-2zm5 0h2v7h-2zM4 21h16v1H4z"/></svg>',
+};
+
+export interface CityMapProps {
+  city: City;
+  selected: string | null;
+  filter: "all" | "food" | "sight";
+  plan: Plan | null;
+  planDay: number;
+  onSelect: (id: string) => void;
+}
+
+export default function CityMap({ city, selected, filter, plan, planDay, onSelect }: CityMapProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const map = useRef<maplibregl.Map | null>(null);
+  const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; p: Place }>());
+  const layer = useRef<LandmarkLayer | null>(null);
+  const onSelectRef = useRef(onSelect);
+  useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
+
+  // Create the map once per city
+  useEffect(() => {
+    if (!box.current) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const m = new maplibregl.Map({
+      container: box.current,
+      style: dioramaStyle(),
+      center: city.center,
+      zoom: city.zoom - (reduce ? 0 : 2),
+      pitch: reduce ? 55 : 0,
+      bearing: reduce ? city.bearing ?? 0 : (city.bearing ?? 0) - 60,
+      maxPitch: 75,
+      attributionControl: { compact: true, customAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' },
+    });
+    map.current = m;
+    m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+    m.on("load", () => {
+      m.setTerrain({ source: "dem", exaggeration: 1.3 });
+      const l = new LandmarkLayer(city.places);
+      layer.current = l;
+      m.addLayer(l);
+      m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] }, lineMetrics: true });
+      m.addLayer({ id: "route-shadow", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#000", "line-opacity": 0.15, "line-width": 10, "line-translate": [3, 4] } });
+      m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 6, "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "#3a2fb8", 1, "#e2452b"] } });
+      // Cinematic swoop in
+      if (!reduce) m.flyTo({ center: city.center, zoom: city.zoom, pitch: 58, bearing: city.bearing ?? 0, duration: 3200, curve: 1.2, essential: true });
+    });
+
+    city.places.filter((p) => !p.dayTrip).forEach((p, i) => {
+      const el = document.createElement("button");
+      el.className = `pin pin-${p.kind}`;
+      el.setAttribute("aria-label", p.name);
+      el.innerHTML = `<span class="pin-label">${escapeHtml(p.name)}</span><span class="pin-head">${ICON[p.kind]}</span><span class="pin-stick"></span>`;
+      el.style.setProperty("--d", `${reduce ? 0 : 1600 + i * 60}ms`);
+      el.addEventListener("click", (e) => { e.stopPropagation(); onSelectRef.current(p.id); });
+      const mk = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([p.ll[1], p.ll[0]]).addTo(m);
+      markers.current.set(p.id, { m: mk, el, p });
+    });
+
+    const ms = markers.current;
+    return () => { ms.clear(); m.remove(); map.current = null; layer.current = null; };
+  }, [city]);
+
+  // Selection, filter and plan numbering on the pins
+  useEffect(() => {
+    const day = plan?.days[planDay];
+    const nums = new Map<string, number>();
+    day?.stops.forEach((s, i) => { if (!nums.has(s.place.id)) nums.set(s.place.id, i + 1); });
+    for (const [id, { el, p }] of markers.current) {
+      const n = nums.get(id);
+      el.classList.toggle("is-selected", id === selected);
+      el.classList.toggle("is-dim", day ? !n : filter !== "all" && p.kind !== filter);
+      el.classList.toggle("is-num", !!n);
+      const head = el.querySelector(".pin-head");
+      if (head) head.innerHTML = n ? `<b>${n}</b>` : ICON[p.kind];
+    }
+    layer.current?.select(selected);
+  }, [selected, filter, plan, planDay]);
+
+  // Fly to a selected place
+  useEffect(() => {
+    const m = map.current;
+    const p = city.places.find((x) => x.id === selected);
+    if (!m || !p || p.dayTrip) return;
+    m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: 62, bearing: m.getBearing() + 25, duration: 1800, essential: true });
+  }, [selected, city]);
+
+  // Draw the route of the current plan day and frame it
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const draw = () => {
+      const src = m.getSource("route") as maplibregl.GeoJSONSource | undefined;
+      if (!src) return;
+      const day = plan?.days[planDay];
+      const coords = day ? day.stops.filter((s) => !s.place.dayTrip).map((s) => [s.place.ll[1], s.place.ll[0]] as [number, number]) : [];
+      src.setData({ type: "FeatureCollection", features: coords.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: curve(coords) } }] : [] });
+      if (coords.length) {
+        const b = coords.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+        m.fitBounds(b, { padding: 90, pitch: 55, duration: 1600, maxZoom: 15.5 });
+      }
+    };
+    if (m.isStyleLoaded() && m.getSource("route")) draw(); else m.once("idle", draw);
+  }, [plan, planDay]);
+
+  return <div ref={box} className="absolute inset-0" />;
+}
+
+/** Soft arcs between stops so the route reads as a journey, not a straight-line graph. */
+function curve(pts: [number, number][]): [number, number][] {
+  const out: [number, number][] = [pts[0]];
+  for (let i = 1; i < pts.length; i++) {
+    const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+    const mx = (ax + bx) / 2 - (by - ay) * 0.2, my = (ay + by) / 2 + (bx - ax) * 0.2;
+    for (let t = 0.1; t <= 1.0001; t += 0.1) {
+      const u = 1 - t;
+      out.push([u * u * ax + 2 * u * t * mx + t * t * bx, u * u * ay + 2 * u * t * my + t * t * by]);
+    }
+  }
+  return out;
+}
+
+function escapeHtml(s: string) {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}

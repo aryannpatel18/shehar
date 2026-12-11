@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Shehar
 
-## Getting Started
+A 3D "diorama" city explorer for Indian cities: famous street food with prices, sights with ticket prices, and a trip planner that draws your days on the map.
 
-First, run the development server:
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it works
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Part | Where | Notes |
+| --- | --- | --- |
+| Real map | `src/components/map/style.ts` | OpenFreeMap vector tiles (OpenStreetMap data, free, no key) painted in a warm paper-model palette, with 3D building extrusions and AWS terrain tiles for hills. |
+| 3D landmarks | `src/components/map/landmarks.ts`, `landmarkLayer.ts` | three.js models drawn in a MapLibre custom layer at each place's real coordinates and terrain height. Archetypes: fort, palace, temple, dome, geodesic, gate, museum, station, facade, yantra, statue, tank. |
+| Cities and places | `src/data/cities/*.ts` | One file per city. Each place has a `verified` flag and a `source` for its price. |
+| Trip planner | `src/lib/planner.ts` | Picks sights by interest and priority, chains them by distance within a daily time budget, skips closed days and threads meals near the route. |
+| Pages | `src/app` | `/` city picker, `/[city]` explorer. Each city page is statically generated for SEO. |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Add a city
 
-## Learn More
+1. Create `src/data/cities/<id>.ts` exporting a `City` (copy `jaipur.ts`).
+2. Give landmarks a `model` with a `kind`, a footprint `size` in metres and a `color`.
+3. Add it to `CITIES` in `src/data/index.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+Coordinates should come from OpenStreetMap (right-click → "Show address" on openstreetmap.org, or the place's Wikidata entry).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Roadmap
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- Hand-tuned models for signature landmarks (Laxmi Vilas, Amber, Hawa Mahal, Gateway) and glTF support for detailed models
+- Places database (Supabase/Postgres) with an admin screen to edit prices and mark them verified
+- User accounts: save trips, share a plan link, reviews and photos
+- More cities: Delhi, Agra, Udaipur, Varanasi, Goa, Bengaluru, Hyderabad, Kolkata, Ahmedabad, Amritsar
+- Monetization: featured pins for eateries, affiliate hotel and ticket links, premium planner (offline map, PDF)
+- Time-of-day lighting (night map with lit landmarks) and seasonal events
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Map data © OpenStreetMap contributors. Tiles: OpenFreeMap. Terrain: Mapzen / AWS Terrain Tiles.
