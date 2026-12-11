@@ -40,6 +40,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; p: Place }>());
+  const declutterRef = useRef<() => void>(() => {});
   const layer = useRef<LandmarkLayer | null>(null);
   const ready = useRef(false);
   const left = inset?.left ?? 0, bottom = inset?.bottom ?? 0;
@@ -95,8 +96,28 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       markers.current.set(p.id, { m: mk, el, p });
     });
 
+    // Declutter: where pins overlap on screen, keep the first-listed (or selected) one full size
+    // and shrink the rest to small dots until you zoom in.
+    let raf = 0;
+    const declutter = () => {
+      raf = 0;
+      const kept: { x: number; y: number }[] = [];
+      const list = [...markers.current.values()].sort((a, b) => rank(a.el) - rank(b.el));
+      for (const { el, p } of list) {
+        const pt = m.project([p.ll[1], p.ll[0]]);
+        const clash = !el.classList.contains("is-selected") && kept.some((k) => Math.abs(k.x - pt.x) < 34 && Math.abs(k.y - pt.y) < 40);
+        el.classList.toggle("is-packed", clash);
+        if (!clash) kept.push(pt);
+      }
+    };
+    const rank = (el: HTMLElement) => (el.classList.contains("is-selected") ? -2 : el.classList.contains("is-num") ? -1 : el.classList.contains("is-dim") ? 1 : 0);
+    const queue = () => { if (!raf) raf = requestAnimationFrame(declutter); };
+    m.on("move", queue);
+    m.on("load", queue);
+    declutterRef.current = queue;
+
     const ms = markers.current;
-    return () => { ms.clear(); m.remove(); map.current = null; layer.current = null; ready.current = false; };
+    return () => { cancelAnimationFrame(raf); declutterRef.current = () => {}; ms.clear(); m.remove(); map.current = null; layer.current = null; ready.current = false; };
   }, [city]);
 
   // Selection, filter and plan numbering on the pins
@@ -113,6 +134,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       if (head) head.innerHTML = n ? `<b>${n}</b>` : icon(p);
     }
     layer.current?.select(selected);
+    declutterRef.current();
   }, [selected, visible, plan, planDay]);
 
   // Fly to a selected place
