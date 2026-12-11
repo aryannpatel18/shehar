@@ -100,5 +100,7 @@ export interface City {
   hills?: boolean;
   /** Accent colour used on the city card. */
   accent: string;
+  /** Parts of a spread-out destination (North Goa, South Goa). Each is a box [[south, west], [north, east]] in lat/lng; the map frames the places inside it. */
+  zones?: { name: string; box: [[number, number], [number, number]] }[];
   places: Place[];
 }

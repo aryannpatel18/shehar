@@ -66,6 +66,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
 .pin-head > * { transform: rotate(45deg); }
 .pin-head svg { width: 16px; height: 16px; }
 .pin-head b { font: 600 14px var(--font-text), sans-serif; font-variant-numeric: tabular-nums; }
+.pin-far .pin-head { border-style: dashed; }
 .pin-food .pin-head { background: var(--food); color: #fff; }
 .pin-sight .pin-head { background: var(--sight); color: #3a2600; }
 .pin.is-num .pin-head { background: var(--trip); color: #fff; }

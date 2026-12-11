@@ -118,9 +118,17 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const openDish = dishIndex >= 0 && tab === "explore" ? guide!.dishes[dishIndex] : null;
   const areaIndex = guide?.areas?.findIndex((a) => a.id === areaId) ?? -1;
   const openArea = areaIndex >= 0 && tab === "guide" ? guide!.areas![areaIndex] : null;
-  const focusIds = openDish?.places ?? openArea?.places ?? null;
+  // "Whole area" and zone chips: frame every place, or the places inside one zone (a fresh array each press re-frames)
+  const [frame, setFrame] = useState<{ id: string; ids: string[] } | null>(null);
+  const frameTo = (id: string) => {
+    const z = city.zones?.find((x) => x.name === id);
+    const inZone = (p: Place) => !z || (p.ll[0] >= z.box[0][0] && p.ll[0] <= z.box[1][0] && p.ll[1] >= z.box[0][1] && p.ll[1] <= z.box[1][1]);
+    setSelected(null); setDish(null); setAreaId(null);
+    setFrame({ id, ids: city.places.filter(inZone).map((p) => p.id) });
+  };
+  const focusIds = openDish?.places ?? openArea?.places ?? frame?.ids ?? null;
   const place = city.places.find((p) => p.id === selected);
-  const dayTrips = city.places.filter((p) => p.dayTrip);
+  const hasFar = city.places.some((p) => p.dayTrip) || !!city.zones?.length;
   const counts = useMemo(() => {
     const c: Record<Filter, number> = { all: 0, food: 0, cafe: 0, sight: 0 };
     for (const p of getCity(cityId)!.places) if (fits(p, budget)) { c.all++; c[groupOf(p)]++; }
@@ -229,11 +237,12 @@ export default function Explorer({ cityId }: { cityId: string }) {
         )}
       </AnimatePresence>
 
-      {desktop && dayTrips.length > 0 && (
-        <div className="absolute top-4 right-[76px] z-10 flex flex-col items-end gap-2">
-          {dayTrips.map((p) => (
-            <button key={p.id} onClick={() => select(p.id)} className="flex min-h-11 items-center gap-2.5 rounded-full bg-[var(--card)] py-1.5 pr-4 pl-1.5 text-[14px] font-medium shadow-[0_10px_30px_-12px_rgba(12,58,66,.45)] ring-1 ring-[var(--line)] transition-colors hover:ring-[var(--ink2)]">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--sight)] text-[#3a2600]">↗</span>{p.name}<small className="text-[12.5px] text-[var(--mute)]">Day trip · {p.dayTrip!.label}</small>
+      {hasFar && (desktop || snap !== "full") && (
+        <div className={`absolute z-10 flex gap-2 ${desktop ? "top-4 right-[76px] flex-wrap justify-end" : "top-[70px] right-[60px] left-3 overflow-x-auto [scrollbar-width:none]"}`}>
+          {["Whole area", ...(city.zones?.map((z) => z.name) ?? [])].map((name) => (
+            <button key={name} onClick={() => frameTo(name)} aria-pressed={frame?.id === name}
+              className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-[14px] font-medium whitespace-nowrap shadow-[0_10px_30px_-12px_rgba(12,58,66,.45)] ring-1 transition-colors ${frame?.id === name ? "bg-[var(--ink)] text-white ring-[var(--ink)]" : "bg-[var(--card)] text-[var(--ink)] ring-[var(--line)] hover:ring-[var(--ink2)]"}`}>
+              <span className={`grid h-7 w-7 place-items-center rounded-full ${frame?.id === name ? "bg-white/15" : "bg-[var(--sight)] text-[#3a2600]"}`} aria-hidden>{name === "Whole area" ? "⤢" : "◎"}</span>{name}
             </button>
           ))}
         </div>

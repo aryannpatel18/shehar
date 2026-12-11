@@ -93,9 +93,9 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       if (city.hills) m.once("idle", () => m.setTerrain({ source: "dem", exaggeration: 1.3 }));
     });
 
-    city.places.filter((p) => !p.dayTrip).forEach((p, i) => {
+    city.places.forEach((p, i) => {
       const el = document.createElement("button");
-      el.className = `pin pin-${p.kind}${p.style === "cafe" ? " pin-cafe" : ""}`;
+      el.className = `pin pin-${p.kind}${p.style === "cafe" ? " pin-cafe" : ""}${p.dayTrip ? " pin-far" : ""}`;
       el.setAttribute("aria-label", p.name);
       el.innerHTML = `<span class="pin-label">${escapeHtml(p.name)}</span><span class="pin-head">${icon(p)}</span><span class="pin-stick"></span>`;
       el.style.setProperty("--d", `${reduce ? 0 : 1600 + i * 60}ms`);
@@ -153,7 +153,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
   useEffect(() => {
     const m = map.current;
     const p = city.places.find((x) => x.id === selected);
-    if (!m || !p || p.dayTrip) return;
+    if (!m || !p) return;
     const go = () => {
       m.stop(); // end the intro or any running camera move first
       m.flyTo({ center: [p.ll[1], p.ll[0]], padding: pad.current, zoom: Math.max(m.getZoom(), 16), pitch: modeRef.current === "2d" ? 0 : p.view?.pitch ?? 62, bearing: modeRef.current === "2d" ? 0 : p.view?.bearing ?? m.getBearing() + 25, duration: 1800, essential: true });
@@ -205,7 +205,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
   useEffect(() => {
     const m = map.current;
     if (!m || !focus?.length) return;
-    const pts = city.places.filter((p) => focus.includes(p.id) && !p.dayTrip).map((p) => [p.ll[1], p.ll[0]] as [number, number]);
+    const pts = city.places.filter((p) => focus.includes(p.id)).map((p) => [p.ll[1], p.ll[0]] as [number, number]);
     if (!pts.length) return;
     const go = () => {
       m.stop();
