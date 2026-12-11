@@ -34,10 +34,16 @@ export default function PlaceDetail({ city, place, onBack, onPlan }: { city: Cit
       </dl>
       <div className="mt-5 flex flex-wrap gap-2.5">
         <button onClick={onPlan} className="btn-primary">Plan a trip with this</button>
-        <a className="btn-ghost" target="_blank" rel="noopener" href={`https://www.google.com/maps/search/?api=1&query=${place.ll[0]},${place.ll[1]}`}>Directions ↗</a>
+        <a className="btn-ghost" target="_blank" rel="noopener" href={directionsUrl(place, city)}>Directions ↗</a>
       </div>
     </motion.div>
   );
+}
+
+/** Google Maps directions to the place by name (so Maps resolves the real landmark or shop), not raw coordinates. */
+function directionsUrl(place: Place, city: City) {
+  const q = place.mapsQuery ?? `${place.name}, ${place.area}, ${city.name}`;
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 }
 
 function labelFor(kind: string) {

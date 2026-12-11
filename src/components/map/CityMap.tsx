@@ -97,7 +97,9 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     const m = map.current;
     const p = city.places.find((x) => x.id === selected);
     if (!m || !p || p.dayTrip) return;
-    m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: 62, bearing: m.getBearing() + 25, duration: 1800, essential: true });
+    const go = () => m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: 62, bearing: m.getBearing() + 25, duration: 1800, essential: true });
+    // A click during the intro animation would be swallowed by it: wait for the map to settle first
+    if (m.loaded() && !m.isMoving()) go(); else m.once("idle", go);
   }, [selected, city]);
 
   // Draw the route of the current plan day and frame it

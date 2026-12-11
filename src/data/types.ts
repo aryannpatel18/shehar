@@ -57,6 +57,8 @@ export interface Place {
   /** Outside the city: shown as a day trip. */
   dayTrip?: { label: string };
   model?: Landmark3D;
+  /** Override for the Google Maps destination text when name + area + city is ambiguous. */
+  mapsQuery?: string;
   description: string;
 }
 
