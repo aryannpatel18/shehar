@@ -61,6 +61,8 @@ export interface Place {
   mapsQuery?: string;
   /** English Wikipedia article title, used to load photos from Wikimedia Commons. */
   wiki?: string;
+  /** Parts of Commons file names to leave out of the gallery (other places, portraits, maps). */
+  skipPhotos?: string[];
   description: string;
 }
 
