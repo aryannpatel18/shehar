@@ -14,9 +14,22 @@ import { dharamshala } from "./dharamshala";
 import { kolkata } from "./kolkata";
 import { hyderabad } from "./hyderabad";
 import { rishikesh } from "./rishikesh";
+import { munnar } from "./munnar";
+import { alappuzha } from "./alappuzha";
+import { ooty } from "./ooty";
+import { puducherry } from "./puducherry";
+import { darjeeling } from "./darjeeling";
+import { gangtok } from "./gangtok";
+import { manali } from "./manali";
+import { leh } from "./leh";
+import { srinagar } from "./srinagar";
+import { khajuraho } from "./khajuraho";
+import { bodhGaya } from "./bodh-gaya";
+import { mountAbu } from "./mount-abu";
 
 /** Add a guide: create src/data/guides/<city id>.ts and list it here. Cities without one simply hide these sections. */
-const GUIDES: CityGuide[] = [vadodara, jaipur, mumbai, agra, delhi, udaipur, varanasi, amritsar, goa, shimla, dharamshala, kolkata, hyderabad, rishikesh];
+const GUIDES: CityGuide[] = [vadodara, jaipur, mumbai, agra, delhi, udaipur, varanasi, amritsar, goa, shimla, dharamshala, kolkata, hyderabad, rishikesh,
+  munnar, alappuzha, ooty, puducherry, darjeeling, gangtok, manali, leh, srinagar, khajuraho, bodhGaya, mountAbu];
 
 /** A city's guide with its extras (areas, weather, transport, costs) merged in. */
 const merged = new Map<string, CityGuide | undefined>();

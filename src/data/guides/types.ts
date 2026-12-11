@@ -15,7 +15,7 @@ export interface TrailStop {
   by?: "walk" | "ride";
 }
 
-export type TrailKind = "food" | "heritage" | "sunset";
+export type TrailKind = "food" | "heritage" | "sunset" | "nature";
 
 export interface Trail {
   id: string;
