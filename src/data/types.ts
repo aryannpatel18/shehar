@@ -18,6 +18,7 @@ export type ModelKind =
   | "tomb"
   | "charminar"
   | "tiers"
+  | "durbar"
   | "dzong"
   | "bodhi";
 
