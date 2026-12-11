@@ -103,10 +103,10 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
 
   return (
     <section aria-label="Fly across India" className="relative isolate overflow-hidden bg-[#0c3a42] text-white">
-      <div ref={box} style={{ position: "relative" }} className="fly-map h-[min(86svh,820px)] min-h-[520px] w-full bg-[#3fa9e6]" />
+      <div ref={box} style={{ position: "relative" }} className="fly-map h-[min(92svh,860px)] min-h-[560px] w-full bg-[#3fa9e6]" />
       {/* Soft edges so the map melts into the page */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#0c3a42] via-[#0c3a42]/60 to-transparent" />
-      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-[#0c3a42] via-[#0c3a42]/70 to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#0c3a42] via-[#0c3a42]/80 to-transparent" />
 
       <div className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-[1280px] px-[max(5vw,20px)] pt-10 md:pt-14">
         <p className="eyebrow !text-[var(--brass-lt)]">01 · Fly across India</p>
@@ -116,7 +116,7 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
       </div>
 
       <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-5 px-[max(5vw,20px)] pb-8 md:pb-12">
-        <div className="min-h-[150px] max-w-[min(100%,520px)]">
+        <div className="-mx-3 min-h-[150px] max-w-[min(100%,540px)] rounded-[22px] bg-[#0c3a42]/70 px-3 py-3 backdrop-blur-sm md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
           <AnimatePresence mode="wait">
             {city ? (
               <motion.div key={city.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
