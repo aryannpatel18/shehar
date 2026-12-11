@@ -38,12 +38,23 @@ function bestInsert(hub: LL, route: Place[], p: Place) {
   return { at, cost };
 }
 
-/** Opening and closing minutes read from text like "9:30 am to 5 pm". Missing when the text has no times. */
-function openingHours(p: Place): { opens?: number; closes?: number } {
+/**
+ * Opening and closing minutes read from the hours text: exact times like "9:30 am to 5 pm",
+ * or the loose words the food listings use ("Evenings", "Early mornings", "Daytime").
+ */
+export function openingHours(p: Place): { opens?: number; closes?: number } {
   const m = p.hours.match(/(\d{1,2})(?::(\d\d))?\s*(am|pm)\s*to\s*(\d{1,2})(?::(\d\d))?\s*(am|pm)/i);
-  if (!m) return {};
-  const at = (h: string, mm: string | undefined, ap: string) => ((+h % 12) + (ap.toLowerCase() === "pm" ? 12 : 0)) * 60 + (mm ? +mm : 0);
-  return { opens: at(m[1], m[2], m[3]), closes: at(m[4], m[5], m[6]) };
+  if (m) {
+    const at = (h: string, mm: string | undefined, ap: string) => ((+h % 12) + (ap.toLowerCase() === "pm" ? 12 : 0)) * 60 + (mm ? +mm : 0);
+    return { opens: at(m[1], m[2], m[3]), closes: at(m[4], m[5], m[6]) };
+  }
+  const h = p.hours.toLowerCase();
+  if (/^evenings?\b/.test(h)) return { opens: 17 * 60 + 30 };
+  if (/^lunch\b/.test(h)) return { opens: 12 * 60 };
+  if (/^afternoon\b/.test(h)) return { opens: 14 * 60 };
+  if (/^(early )?mornings?( until|$)/.test(h)) return { closes: 11 * 60 + 30 };
+  if (/^daytime$/.test(h)) return { closes: 19 * 60 };
+  return {};
 }
 
 /** Sightseeing minutes of a day: time at each place plus the rides between them. */
@@ -129,12 +140,19 @@ export function buildPlan(city: City, input: PlanInput): Plan {
   // Share the food stops out across the days instead of spending them all on day one
   const foodPerDay = Math.max(2, Math.ceil(foods.length / Math.max(1, groups.filter((g) => g.route.length).length)));
   let foodToday = 0;
-  /** The unused food stop that adds the least distance between a and b, if it is within `maxKm` of the way. */
-  const nearFood = (meal: Meal, a: LL, b: LL = a, maxKm = Infinity) => {
+  /**
+   * The unused food stop that adds the least distance between a and b, if it is within `maxKm` of the way
+   * and open around `time` (it may open up to `wait` minutes later).
+   */
+  const nearFood = (meal: Meal, a: LL, b: LL, time: number, { maxKm = Infinity, wait = 20, night = false } = {}) => {
     if (foodToday >= foodPerDay) return null;
     let best: Place | null = null, bd = Infinity;
     for (const p of foods) {
       if (usedFood.has(p.id) || !p.meals?.includes(meal)) continue;
+      const { opens, closes } = openingHours(p);
+      if (night && (opens ?? 0) < 17 * 60) continue;
+      const start = Math.max(time, opens ?? 0);
+      if (start - time > wait || (closes != null && start + p.minutes > closes)) continue;
       const k = detour(a, p.ll, b);
       if (k < bd) { bd = k; best = p; }
     }
@@ -168,21 +186,27 @@ export function buildPlan(city: City, input: PlanInput): Plan {
         t += minutes;
         pos = p.ll;
       };
-      const breakfast = nearFood("b", hub, chosen[0].ll);
+      const breakfast = nearFood("b", hub, chosen[0].ll, t);
       if (breakfast) add(breakfast, breakfast.minutes);
       let lunch = false;
       for (const s of chosen) {
         // Lunch from 12:30, at the first gap where a lunch place is roughly on the way
         if (!lunch && t >= 12 * 60 + 30) {
-          const l = nearFood("l", pos, s.ll, 3);
+          const l = nearFood("l", pos, s.ll, t, { maxKm: 3 });
           if (l) { add(l, Math.max(l.minutes, 40)); lunch = true; }
         }
         add(s, s.minutes);
       }
-      if (!lunch) { const l = nearFood("l", pos); if (l) add(l, Math.max(l.minutes, 40)); }
-      const snack = nearFood("s", pos);
+      if (!lunch && t < 16 * 60) { const l = nearFood("l", pos, pos, t); if (l) add(l, Math.max(l.minutes, 40)); }
+      const snack = nearFood("s", pos, pos, t);
       if (snack) add(snack, snack.minutes);
-      if (interests.includes("food")) { const x = nearFood("s", pos) ?? nearFood("l", pos); if (x) add(x, x.minutes); }
+      // Food lovers end the day at an evening street-food spot, even if that means a free hour or two first
+      if (interests.includes("food")) {
+        const night = Math.max(t, 18 * 60 + 30);
+        const x = (["s", "l"] as const).reduce<Place | null>((got, meal) => got ?? nearFood(meal, pos, pos, night, { wait: 0, night: true }), null)
+          ?? nearFood("s", pos, pos, night, { wait: 0 });
+        if (x) { t = Math.max(t, night - travelMinutes(pos, x.ll)); add(x, x.minutes); }
+      }
       return { stops, late: late as Place | null };
     };
     // If a place would still be running at closing time, try the loop the other way round,
