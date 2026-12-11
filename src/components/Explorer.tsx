@@ -68,9 +68,9 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [budget, setBudget] = useState<Budget>("any");
   const [sort, setSort] = useState<Sort>("top");
   const [tab, setTab] = useState<Tab>(readTab(params.get("tab")));
-  const [dish, setDish] = useState<string | null>(null);
+  const [dish, setDish] = useState<string | null>(params.get("dish"));
   const [trailId, setTrailId] = useState<string | null>(params.get("trail"));
-  const [night, setNight] = useState(false);
+  const [night, setNight] = useState(params.get("night") === "1");
   const [areaId, setAreaId] = useState<string | null>(null);
   // The night-map note shows for a few seconds after switching
   const [nightTip, setNightTip] = useState(false);

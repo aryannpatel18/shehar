@@ -20,7 +20,7 @@ export default function CityRail({ cards, counts, total }: { cards: CityCard[]; 
     <div>
       <div className="mb-10 flex items-end justify-between gap-6 border-b border-[var(--line)] pb-6">
         <div>
-          <p className="eyebrow">01 · Cities</p>
+          <p className="eyebrow">05 · Cities</p>
           <h2 className="font-display mt-3 text-[clamp(38px,5vw,64px)] leading-[0.98] tracking-[-0.025em]">Popular cities</h2>
           <p className="mt-3 max-w-[40ch] text-[var(--mute)]">{total} cities mapped so far. Swipe for more, or pick from the full list below.</p>
         </div>

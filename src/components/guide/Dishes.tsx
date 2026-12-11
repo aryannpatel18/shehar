@@ -87,7 +87,7 @@ export function DishDetail({ city, dish, index, onBack, onPlace }: { city: City;
 }
 
 /** A simple plate drawn in the card colour: rings, not a stock photo. */
-function Plate({ color, className }: { color: string; className?: string }) {
+export function Plate({ color, className }: { color: string; className?: string }) {
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden>
       <circle cx="50" cy="50" r="48" fill={color} opacity=".22" />

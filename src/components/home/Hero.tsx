@@ -23,7 +23,7 @@ const FAR: { kind: Silhouette; x: number; w: number }[] = [
 
 const ease = [0.2, 0.8, 0.2, 1] as const;
 
-export default function Hero() {
+export default function Hero({ gems }: { gems: number }) {
   const reduce = useReducedMotion();
   const mx = useMotionValue(0);
   const sx = useSpring(mx, { stiffness: 50, damping: 22 });
@@ -49,7 +49,7 @@ export default function Hero() {
           <Link href="/" className="font-display text-[30px] leading-none tracking-[-0.01em]">Shehar</Link>
           <div className="flex items-center gap-1 text-[14.5px] text-white/85">
             <a href="#cities" className="hidden rounded-full px-4 py-2 transition-colors hover:text-white sm:block">Cities</a>
-            <Link href="/hidden-gems" className="rounded-full px-3 py-2 transition-colors hover:text-white sm:px-4">Hidden gems</Link>
+            <Link href="/hidden-gems" className="inline-flex items-center gap-1.5 rounded-full bg-[var(--brass-lt)]/20 px-3 py-2 font-semibold text-[var(--brass-lt)] ring-1 ring-[var(--brass-lt)]/50 transition-colors hover:bg-[var(--brass-lt)] hover:text-[var(--ink)] sm:px-4"><span aria-hidden>✦</span>Hidden gems</Link>
             <Link href="/plan" className="ml-2 rounded-full border border-white/40 px-4 py-2 text-white transition-colors hover:bg-white hover:text-[var(--night)]">Plan a trip</Link>
           </div>
         </nav>
@@ -67,10 +67,16 @@ export default function Hero() {
         <motion.div {...rise(0.5)} className="mt-9 text-[var(--ink)]">
           <Search size="lg" />
         </motion.div>
+        <motion.div {...rise(0.58, 10)} className="mt-5 flex flex-wrap gap-3">
+          <Link href="/hidden-gems" className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--brass-lt)] px-5 text-[15px] font-semibold text-[var(--ink)] shadow-[0_10px_30px_-10px_rgba(246,196,83,.7)] transition-colors hover:bg-white">
+            <span aria-hidden>✦</span>{gems} hidden gems locals love <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
+          </Link>
+          <a href="#when" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/45 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-[var(--night)]">Where to go this month</a>
+        </motion.div>
         <motion.dl {...rise(0.65, 10)} className="mt-9 flex flex-wrap gap-x-10 gap-y-3 text-white">
           <div><dt className="eyebrow !text-white/75">Cities mapped</dt><dd className="font-display num mt-1 text-[30px] leading-none text-white">{CITIES.length}</dd></div>
           <div><dt className="eyebrow !text-white/75">Places with prices</dt><dd className="font-display num mt-1 text-[30px] leading-none text-white">{places}</dd></div>
-          <div><dt className="eyebrow !text-white/75">Trip plans</dt><dd className="font-display num mt-1 text-[30px] leading-none text-white">1 to 5 days</dd></div>
+          <div><dt className="eyebrow !text-white/75">Hidden gems</dt><dd className="font-display num mt-1 text-[30px] leading-none text-white">{gems}</dd></div>
         </motion.dl>
       </div>
 
