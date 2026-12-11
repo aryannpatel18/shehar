@@ -88,7 +88,7 @@ export default function PlanStart({ cities }: { cities: (CityCard & { sights: nu
 
       <div className="sticky bottom-4 z-10 mt-12 flex items-center justify-between gap-4 rounded-full bg-[var(--night)] py-2 pr-2 pl-6 text-[var(--paper)] shadow-[0_24px_60px_-20px_rgba(0,0,0,.55)]">
         <span className="truncate">{chosen ? `${days} day${days > 1 ? "s" : ""} in ${chosen.name}` : "Pick a city to start"}</span>
-        <button disabled={!city} onClick={go} className="min-h-12 shrink-0 rounded-full bg-[var(--paper)] px-6 font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)] disabled:opacity-40 disabled:hover:bg-[var(--paper)]">Build my plan →</button>
+        <button disabled={!city} onClick={go} className="min-h-12 shrink-0 rounded-full bg-[var(--paper)] px-6 font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)] disabled:cursor-not-allowed disabled:bg-white/15 disabled:text-white/80">Build my plan →</button>
       </div>
     </div>
   );

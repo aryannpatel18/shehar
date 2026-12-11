@@ -5,6 +5,7 @@ import type { City, Place } from "@/data/types";
 import { WEEKDAYS } from "@/lib/planner";
 import FoodPhotos from "./FoodPhotos";
 import Gallery from "./Gallery";
+import Thumb from "../explore/Thumb";
 import TopItems from "./TopItems";
 
 export default function PlaceDetail({ city, place, onBack, onPlan }: { city: City; place: Place; onBack: () => void; onPlan: () => void }) {
@@ -17,7 +18,7 @@ export default function PlaceDetail({ city, place, onBack, onPlan }: { city: Cit
       </p>
       <h2 className="font-display mt-2 text-[40px] leading-[1] tracking-[-0.025em]">{place.name}</h2>
       <p className="mt-2 text-[var(--mute)]">{place.area}, {city.name}</p>
-      {place.wiki ? <Gallery title={place.wiki} name={place.name} skip={place.skipPhotos} /> : food && <FoodPhotos place={place} />}
+      {place.wiki ? <Gallery title={place.wiki} name={place.name} skip={place.skipPhotos} /> : food ? <FoodPhotos place={place} /> : <Thumb place={place} width={800} className="mt-5 aspect-[2/1] rounded-[16px]" />}
       <p className="mt-5 text-[16px] leading-[1.65] text-[var(--ink2)]">{place.description}</p>
       {food && <TopItems place={place} />}
       <dl className="mt-6 grid grid-cols-[88px_minmax(0,1fr)] border-t border-[var(--line)] text-[15px] [&>dd]:border-b [&>dd]:border-[var(--line)] [&>dd]:py-3 [&>dt]:border-b [&>dt]:border-[var(--line)] [&>dt]:py-3 [&>dt]:pt-[15px]">
