@@ -30,6 +30,8 @@ export interface Landmark3D {
   rotation?: number;
   /** Main colour of the model (hex). */
   color?: string;
+  /** Radius in metres around the pin where OpenStreetMap buildings are hidden. Defaults to 0.6 x size + 10. */
+  clear?: number;
 }
 
 export interface Place {
@@ -65,6 +67,8 @@ export interface Place {
   /** Outside the city: shown as a day trip. */
   dayTrip?: { label: string };
   model?: Landmark3D;
+  /** Camera when the place is opened, for spots a hill or tall buildings would hide (bearing in degrees, 0 = looking north). */
+  view?: { bearing: number; pitch?: number };
   /** Override for the Google Maps destination text when name + area + city is ambiguous. */
   mapsQuery?: string;
   /** English Wikipedia article title, used to load photos from Wikimedia Commons. */
