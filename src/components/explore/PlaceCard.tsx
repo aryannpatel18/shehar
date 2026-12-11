@@ -62,6 +62,7 @@ export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid",
         <p className="mt-0.5 truncate text-[13px] text-[var(--mute)]">{p.area}</p>
         {p.menu?.length ? (
           <ul className="mt-2.5 space-y-1 border-t border-[var(--line)] pt-2.5 text-[13px]">
+            <li className="text-[10.5px] font-semibold tracking-[.12em] text-[var(--mute)] uppercase">{p.menu.some((t) => t.price != null) ? "Top dishes" : "Known for"}</li>
             {p.menu.slice(0, 2).map((t) => (
               <li key={t.name} className="flex justify-between gap-2"><span className="truncate text-[var(--ink2)]">{t.name}</span><span className="num shrink-0 font-medium">{t.price == null ? "" : `₹${t.price}`}</span></li>
             ))}

@@ -75,14 +75,11 @@ export interface Place {
   wiki?: string;
   /** Parts of Commons file names to leave out of the gallery (other places, portraits, maps). */
   skipPhotos?: string[];
-  description: string;
-  /** Top items, best first; price in INR; photo = Wikimedia Commons file name of a typical photo of that dish. */
   menu?: { name: string; price: number | null; note?: string; photo?: string }[];
-  /** Credit line for the menu prices, e.g. "Zomato menu, checked Dec 2026". */
   menuSource?: { name: string; url?: string; checked: string };
-  /** Commons files of the restaurant itself. */
   photoFiles?: string[];
   googlePlaceId?: string;
+  description: string;
 }
 
 export interface City {
