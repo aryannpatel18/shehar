@@ -82,7 +82,7 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
                     <time className="absolute -left-[64px] w-[54px] text-right text-sm font-bold whitespace-nowrap" style={{ top: s.travel > 0 ? 26 : 2 }}>{formatTime(s.start)}</time>
                     <span className="absolute -left-[8px] h-[13px] w-[13px] rounded-full border-2 border-[var(--card)]" style={{ top: s.travel > 0 ? 30 : 6, background: s.place.kind === "food" ? "var(--food)" : "var(--trip)" }} />
                     <b className="block leading-tight">{s.place.name}</b>
-                    <span className="text-sm text-[var(--mute)]">{s.place.cost == null ? "Price unverified" : s.place.cost === 0 ? "Free" : `About ₹${s.place.cost}`}{s.place.verified ? "" : " (unverified)"} · {s.minutes} min</span>
+                    <span className="text-sm text-[var(--mute)]">{s.place.cost == null ? "Price unverified" : s.place.cost === 0 ? "Free" : `About ₹${s.place.cost}${s.place.verified ? "" : " (unverified)"}`} · {s.minutes} min</span>
                   </motion.li>
                 ))}
               </ol>

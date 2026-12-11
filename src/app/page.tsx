@@ -24,7 +24,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-[1240px] px-[max(5vw,16px)] pb-[clamp(56px,8vw,104px)]">
         <h2 className="font-display max-w-[18ch] text-[clamp(34px,4.4vw,52px)] leading-[1.02] tracking-[-0.02em]">What you get in each city</h2>
-        <div className="mt-8 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
+        <div className="mt-8 grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
           <article className="flex flex-col rounded-[28px] bg-white p-6 shadow-[0_20px_40px_-28px_rgba(11,58,64,.5)]">
             <span className="self-start rounded-full bg-[var(--food)] px-3 py-1 text-[13px] font-semibold text-white">Street food</span>
             <h3 className="font-display mt-4 text-[30px] leading-none">{sevUsal.name}</h3>
@@ -50,7 +50,7 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <Link href="/jaipur" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-white px-5 font-semibold text-[#0b3a40] hover:bg-[var(--sight)]">Plan your own →</Link>
+            <Link href="/jaipur" className="mt-6 inline-flex min-h-11 self-start items-center rounded-full bg-white px-5 font-semibold text-[#0b3a40] hover:bg-[var(--sight)]">Plan your own →</Link>
           </article>
         </div>
       </section>
@@ -70,7 +70,7 @@ export default function Home() {
 
 function PriceRow({ label, value, source }: { label: string; value: string; source?: string }) {
   return (
-    <div className="mt-auto border-t border-[var(--line)] pt-4">
+    <div className="mt-6 border-t border-[var(--line)] pt-4">
       <p className="flex items-baseline justify-between gap-3"><span className="text-sm text-[var(--mute)]">{label}</span><b className="text-xl whitespace-nowrap">{value}</b></p>
       <p className="mt-1 truncate text-[13px] text-[var(--mute)]" title={source}>{source ? `Source: ${source}` : "\u00a0"}</p>
     </div>
