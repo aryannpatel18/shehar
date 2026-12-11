@@ -152,7 +152,7 @@ export function buildPlan(city: City, input: PlanInput): Plan {
     if (foodToday >= foodPerDay) return null;
     let best: Place | null = null, bd = Infinity;
     for (const p of foods) {
-      if (usedFood.has(p.id) || !p.meals?.includes(meal) || (p.cost ?? 0) > FOOD_CAP[input.budget ?? "mid"]) continue;
+      if (usedFood.has(p.id) || !p.meals?.includes(meal) || (p.cost ?? 0) > FOOD_CAP[input.budget ?? "mid"] || (input.budget === "low" && p.style === "cafe")) continue;
       const { opens, closes } = openingHours(p);
       if (night && (opens ?? 0) < 17 * 60) continue;
       const start = Math.max(time, opens ?? 0);
