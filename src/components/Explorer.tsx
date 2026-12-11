@@ -20,6 +20,7 @@ import { getGuide } from "@/data/guides";
 import { resolveTrail, TRAIL_STYLE } from "@/lib/trails";
 import { TrailDetail, TrailList } from "./guide/Trails";
 import { DishDetail, DishRow } from "./guide/Dishes";
+import CityGuide, { AreaDetail } from "./guide/CityGuide";
 
 // Start downloading the map code as soon as this module loads, in parallel with hydration
 const loadMap = () => import("./map/CityMap");
@@ -29,9 +30,9 @@ const CityMap = dynamic(loadMap, { ssr: false, loading: () => <div className="gr
 type Filter = "all" | Group;
 type Budget = "any" | "free" | "100" | "300" | "treat";
 type Sort = "top" | "cheap" | "dear" | "az";
-type Tab = "explore" | "trails" | "plan";
-const TAB_LABEL: Record<Tab, string> = { explore: "Explore", trails: "Trails", plan: "Plan a trip" };
-const readTab = (t: string | null): Tab => (t === "plan" || t === "trails" ? t : "explore");
+type Tab = "explore" | "trails" | "guide" | "plan";
+const TAB_LABEL: Record<Tab, string> = { explore: "Explore", trails: "Trails", guide: "Guide", plan: "Plan a trip" };
+const readTab = (t: string | null): Tab => (t === "plan" || t === "trails" || t === "guide" ? t : "explore");
 
 const FILTERS: [Filter, string][] = [["all", "All"], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"]];
 const BUDGETS: [Budget, string][] = [["any", "Any budget"], ["free", "Free"], ["100", "Up to ₹100"], ["300", "Up to ₹300"], ["treat", "Over ₹300"]];
@@ -70,6 +71,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [dish, setDish] = useState<string | null>(null);
   const [trailId, setTrailId] = useState<string | null>(params.get("trail"));
   const [night, setNight] = useState(false);
+  const [areaId, setAreaId] = useState<string | null>(null);
   // The night-map note shows for a few seconds after switching
   const [nightTip, setNightTip] = useState(false);
   useEffect(() => {
@@ -84,9 +86,18 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [mustSee, setMustSee] = useState<string | undefined>();
   const [mode, setMode] = useState<"3d" | "2d">("3d");
   const [recenter, setRecenter] = useState(0);
-  const [snap, setSnap] = useState<Snap>(params.get("place") || params.get("tab") === "plan" ? "half" : "peek");
+  const [snap, setSnap] = useState<Snap>(params.get("place") || params.get("tab") ? "half" : "peek");
   const [sheetH, setSheetH] = useState(0);
   const panel = useRef<HTMLElement>(null);
+  // Width of the desktop side panel (it scales with the window), so the map centres on the open part
+  const [panelW, setPanelW] = useState(560);
+  useEffect(() => {
+    const el = panel.current;
+    if (!el || !desktop) return;
+    const ro = new ResizeObserver(() => setPanelW(el.offsetWidth + 16));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [desktop]);
   const tabBar = useRef<HTMLDivElement>(null);
   // Opening a place or switching tabs: bring the panel back to the top of its content
   useEffect(() => {
@@ -105,6 +116,9 @@ export default function Explorer({ cityId }: { cityId: string }) {
   }, [guide, trailId, tab, cityId]);
   const dishIndex = guide?.dishes.findIndex((d) => d.id === dish) ?? -1;
   const openDish = dishIndex >= 0 && tab === "explore" ? guide!.dishes[dishIndex] : null;
+  const areaIndex = guide?.areas?.findIndex((a) => a.id === areaId) ?? -1;
+  const openArea = areaIndex >= 0 && tab === "guide" ? guide!.areas![areaIndex] : null;
+  const focusIds = openDish?.places ?? openArea?.places ?? null;
   const place = city.places.find((p) => p.id === selected);
   const dayTrips = city.places.filter((p) => p.dayTrip);
   const counts = useMemo(() => {
@@ -116,8 +130,10 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const visible = useMemo(() => {
     const d = guide?.dishes.find((x) => x.id === dish);
     if (d && tab === "explore") return new Set(d.places);
+    const a = guide?.areas?.find((x) => x.id === areaId);
+    if (a && tab === "guide") return new Set(a.places);
     return filter === "all" && budget === "any" ? null : new Set(list.map((p) => p.id));
-  }, [list, filter, budget, dish, guide, tab]);
+  }, [list, filter, budget, dish, guide, tab, areaId]);
 
   const filters = (
     <FilterBar filter={filter} setFilter={setFilter} counts={counts} budget={budget} setBudget={setBudget} sort={sort} setSort={setSort} shown={list.length} />
@@ -129,13 +145,21 @@ export default function Explorer({ cityId }: { cityId: string }) {
           <Planner city={city} plan={plan} day={day} mustSee={mustSee} cities={CITIES} onPlan={(p) => { setPlan(p); setDay(0); setSelected(null); setMustSee(undefined); }} onDay={setDay} onCity={(id) => router.push(`/${id}?tab=plan`)} initial={initial} />
         </motion.div>
       ) : place ? (
-        <PlaceDetail key={place.id} city={city} place={place} onBack={() => setSelected(null)} onPlan={() => { setMustSee(place.id); setTab("plan"); setSnap("full"); }} />
+        <PlaceDetail key={place.id} city={city} place={place} tags={[guide?.gems?.includes(place.id) && "Hidden gem", guide?.photo?.includes(place.id) && "Photo spot"].filter((x): x is string => !!x)} onBack={() => setSelected(null)} onPlan={() => { setMustSee(place.id); setTab("plan"); setSnap("full"); }} />
       ) : tab === "trails" && guide ? (
         trail ? (
           <TrailDetail key={trail.id} city={city} trail={trail} onBack={() => setTrailId(null)} onPlace={select} />
         ) : (
           <motion.div key="trails" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <TrailList city={city} trails={guide.trails} onOpen={(id) => { setTrailId(id); setSnap("half"); }} />
+          </motion.div>
+        )
+      ) : tab === "guide" && guide ? (
+        openArea ? (
+          <AreaDetail key={openArea.id} city={city} area={openArea} index={areaIndex} onBack={() => setAreaId(null)} onPlace={select} />
+        ) : (
+          <motion.div key="guide" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <CityGuide city={city} guide={guide} onArea={(id) => { setAreaId(id); setSnap("half"); }} />
           </motion.div>
         )
       ) : openDish ? (
@@ -146,11 +170,13 @@ export default function Explorer({ cityId }: { cityId: string }) {
           {!list.length && <p className="py-10 text-center text-[var(--mute)]">Nothing here at this budget yet. Try a wider one.</p>}
           {filter === "all" && budget === "any" && sort === "top" ? (
             <div className="-mx-6 mt-2 md:-mx-6">
-              {([["top", "Top picks"], ["dish", ""], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"]] as const).map(([k, title]) => {
+              {([["top", "Top picks"], ["dish", ""], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"], ["gems", "Hidden gems"], ["photo", "Photo spots"]] as const).map(([k, title]) => {
                 if (k === "dish") return guide?.dishes.length ? <DishRow key="dish" dishes={guide.dishes} onOpen={(id) => { setDish(id); setSnap("half"); }} wide={desktop} /> : null;
-                const items = k === "top" ? list.filter((p) => (p.priority ?? 0) >= 5) : list.filter((p) => groupOf(p) === k);
+                const items = k === "top" ? list.filter((p) => (p.priority ?? 0) >= 5)
+                  : k === "gems" || k === "photo" ? (guide?.[k] ?? []).map((id) => list.find((p) => p.id === id)).filter((p) => !!p)
+                  : list.filter((p) => groupOf(p) === k);
                 if (!items.length) return null;
-                return <CardRow key={k} title={title} count={items.length} items={items} onOpen={select} onHover={desktop ? setHovered : undefined} onAll={k === "top" ? undefined : () => setFilter(k)} wide={desktop} />;
+                return <CardRow key={k} title={title} count={items.length} items={items} onOpen={select} onHover={desktop ? setHovered : undefined} onAll={k === "top" || k === "gems" || k === "photo" ? undefined : () => setFilter(k)} wide={desktop} />;
               })}
             </div>
           ) : (
@@ -168,13 +194,14 @@ export default function Explorer({ cityId }: { cityId: string }) {
     </AnimatePresence>
   );
 
+  const tabList: Tab[] = (["explore", "trails", "guide", "plan"] as const).filter((t) => (t === "trails" ? !!guide?.trails.length : t === "guide" ? !!(guide?.climate || guide?.areas) : true));
   const tabs = (
     <div role="tablist" className="flex rounded-full bg-[var(--paper2)] p-1">
-      {(guide?.trails.length ? (["explore", "trails", "plan"] as const) : (["explore", "plan"] as const)).map((t) => (
-        <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setSelected(null); if (t !== "trails") setTrailId(null); if (!desktop && t !== "explore") setSnap(t === "plan" ? "full" : "half"); }}
-          className={`relative min-h-9 flex-1 rounded-full px-4 text-[14px] font-medium transition-colors ${tab === t ? "text-[var(--ink)]" : "text-[var(--mute)] hover:text-[var(--ink2)]"}`}>
+      {tabList.map((t) => (
+        <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setSelected(null); if (t !== "trails") setTrailId(null); if (t !== "guide") setAreaId(null); if (!desktop && t !== "explore") setSnap(t === "trails" ? "half" : "full"); }}
+          className={`relative min-h-9 flex-1 rounded-full ${tabList.length > 3 ? "px-2" : "px-4"} text-[14px] font-medium transition-colors ${tab === t ? "text-[var(--ink)]" : "text-[var(--mute)] hover:text-[var(--ink2)]"}`}>
           {tab === t && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[var(--card)] shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-          <span className="relative">{TAB_LABEL[t]}</span>
+          <span className="relative whitespace-nowrap">{t === "plan" && !desktop && tabList.length > 3 ? "Plan" : TAB_LABEL[t]}</span>
         </button>
       ))}
     </div>
@@ -187,8 +214,8 @@ export default function Explorer({ cityId }: { cityId: string }) {
     <div className="relative h-dvh overflow-hidden bg-[var(--paper2)]">
       <div className="absolute inset-0">
         <CityMap city={city} selected={selected} visible={visible} plan={tab === "plan" ? plan : null} planDay={day} onSelect={select}
-          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 560 } : { bottom: sheetH }}
-          trail={trailRoute} focus={openDish && !selected ? openDish.places : null} night={night} nightGuide={guide?.night} />
+          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: panelW } : { bottom: sheetH }}
+          trail={trailRoute} focus={focusIds && !selected ? focusIds : null} night={night} nightGuide={guide?.night} />
       </div>
 
       {(desktop || snap !== "full") && <MapButtons mode={mode} setMode={setMode} night={night} setNight={setNight} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} />}
@@ -240,6 +267,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
                       <button key={k} className="chip chip-sm shrink-0" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l} <span className="num opacity-60">{counts[k]}</span></button>
                     ))}
                     {guide?.trails.length ? <button className="chip chip-sm shrink-0 !border-transparent !bg-[var(--accent)] !text-white" onClick={() => { setTab("trails"); setSnap("half"); }}>Trails <span className="num opacity-80">{guide.trails.length}</span></button> : null}
+                    {guide?.climate ? <button className="chip chip-sm shrink-0 !border-transparent !bg-[var(--night)] !text-white" onClick={() => { setTab("guide"); setSnap("full"); }}>City guide</button> : null}
                     {guide?.dishes.length ? <button className="chip chip-sm shrink-0" onClick={() => { setFilter("all"); setBudget("any"); setSort("top"); setSnap("full"); }}>Dishes <span className="num opacity-60">{guide.dishes.length}</span></button> : null}
                   </div>
                   <div className="no-scrollbar mt-2.5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-4">
