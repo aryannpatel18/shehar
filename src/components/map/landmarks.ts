@@ -242,7 +242,62 @@ const tank: Builder = (s, c) => {
   return g;
 };
 
-const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank };
+/** Tapering fluted victory tower with balcony rings between storeys (Qutub Minar). `size` is the height. */
+const minar: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), band = mat(shade(c, 0.8)), top = mat(WHITE);
+  g.add(box(s * 0.32, s * 0.03, s * 0.32, mat(shade(c, 0.9))));
+  const storeys = [0.32, 0.2, 0.16, 0.12, 0.12];
+  let y = s * 0.03, r = s * 0.075;
+  storeys.forEach((h, i) => {
+    const r2 = r * 0.82;
+    g.add(cyl(r, s * h, i >= 3 ? top : m, 0, y, 0, 16, r2));
+    y += s * h;
+    g.add(cyl(r2 * 1.35, s * 0.012, band, 0, y, 0, 16));
+    r = r2;
+  });
+  g.add(dome(r * 0.9, band, 0, y + s * 0.012, 0, 10));
+  return g;
+};
+
+/** Nine-sided white lotus of folded petals on a stepped base with pools (Lotus Temple). */
+const lotus: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), water = mat("#7fb3c4"), base = mat(shade(c, 0.85));
+  g.add(cyl(s * 0.6, s * 0.03, water, 0, 0, 0, 18));
+  g.add(cyl(s * 0.36, s * 0.06, base, 0, s * 0.03, 0, 18));
+  for (const [ring, tilt, len] of [[0, 0.55, 0.42], [1, 0.25, 0.5]] as const) {
+    for (let i = 0; i < 9; i++) {
+      const petal = new THREE.Mesh(new THREE.SphereGeometry(s * 0.1, 8, 6, 0, Math.PI), m);
+      petal.scale.set(1, len * 4.5, 0.35);
+      const a = (i / 9) * Math.PI * 2 + ring * (Math.PI / 9);
+      petal.position.set(Math.sin(a) * s * (0.2 - ring * 0.08), s * 0.09, Math.cos(a) * s * (0.2 - ring * 0.08));
+      petal.rotation.set(0, a, 0);
+      petal.rotateX(tilt);
+      g.add(petal);
+    }
+  }
+  return g;
+};
+
+/** Gilded two-storey shrine with a fluted dome on a causeway in a square pool (Golden Temple). */
+const shrine: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const gold = mat(GOLD, { metalness: 0.6, roughness: 0.3 }), white = mat(WHITE), water = mat("#5f93a6");
+  g.add(box(s, s * 0.02, s, white));
+  g.add(box(s * 0.8, s * 0.03, s * 0.8, water, 0, s * 0.02));
+  g.add(box(s * 0.06, s * 0.04, s * 0.4, white, 0, s * 0.02, s * 0.2));
+  g.add(box(s * 0.2, s * 0.06, s * 0.2, white, 0, s * 0.02));
+  g.add(box(s * 0.16, s * 0.12, s * 0.16, c.getHex() === GOLD.getHex() ? gold : mat(c), 0, s * 0.08));
+  g.add(box(s * 0.12, s * 0.06, s * 0.12, gold, 0, s * 0.2));
+  g.add(dome(s * 0.07, gold, 0, s * 0.26, 0, 14));
+  g.add(cone(s * 0.012, s * 0.06, gold, 0, s * 0.33));
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(chhatri(s * 0.02, gold, gold, x * s * 0.07, s * 0.2, z * s * 0.07));
+  g.add(box(s, s * 0.08, s * 0.06, white, 0, s * 0.02, -s * 0.47));
+  return g;
+};
+
+const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine };
 
 export function buildLandmark(kind: ModelKind, size: number, color = "#d9a066"): THREE.Group {
   const g = BUILDERS[kind](size, new THREE.Color(color));

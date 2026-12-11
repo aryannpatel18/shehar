@@ -183,7 +183,9 @@ export function buildPlan(city: City, input: PlanInput): Plan {
         const travel = stops.length ? travelMinutes(pos, p.ll) : 0;
         // Round arrivals up to the next 5 minutes so plans read like a person wrote them
         t = Math.ceil((t + travel) / 5) * 5;
-        const { opens, closes } = openingHours(p);
+        const { opens: listed, closes } = openingHours(p);
+        // Sunset places wait for the late afternoon unless their hours say otherwise
+        const opens = listed ?? (p.kind === "sight" && p.evening ? 16 * 60 + 30 : undefined);
         if (opens != null && t < opens) t = opens;
         if (closes != null && t + minutes > closes && !late) late = p;
         stops.push({ place: p, start: t, minutes, travel });
@@ -197,7 +199,7 @@ export function buildPlan(city: City, input: PlanInput): Plan {
         // Lunch from 12:30, at the first gap where a lunch place is roughly on the way
         if (!lunch && t >= 12 * 60 + 30) {
           // If the next stop would run past 2 pm, take the nearest lunch place even if it's off the way
-          const l = nearFood("l", pos, s.ll, t, { maxKm: t + travelMinutes(pos, s.ll) + s.minutes > 14 * 60 ? Infinity : 3 });
+          const l = nearFood("l", pos, s.ll, t, { maxKm: t + travelMinutes(pos, s.ll) + s.minutes > 14 * 60 ? 8 : 3 });
           if (l) { add(l, Math.max(l.minutes, 40)); lunch = true; }
         }
         add(s, s.minutes);

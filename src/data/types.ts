@@ -11,7 +11,10 @@ export type ModelKind =
   | "facade"
   | "yantra"
   | "statue"
-  | "tank";
+  | "tank"
+  | "minar"
+  | "lotus"
+  | "shrine";
 
 export type Interest = "heritage" | "food" | "museums" | "nature" | "spiritual";
 

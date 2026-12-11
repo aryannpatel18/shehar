@@ -1,0 +1,26 @@
+import type { City } from "../types";
+
+export const varanasi: City = {
+  id: "varanasi",
+  name: "Varanasi",
+  state: "Uttar Pradesh",
+  tagline: "Ghats at dawn, aarti at dusk, kachori in the lanes",
+  center: [83.008, 25.303],
+  zoom: 13.6,
+  bearing: 30,
+  accent: "#e07a1f",
+  places: [
+    { id: "dashashwamedh", kind: "sight", wiki: "Dashashwamedh Ghat", name: "Dashashwamedh Ghat aarti", area: "Main ghat, Godowlia", ll: [25.3068, 83.0104], price: "Free", cost: 0, verified: false, hours: "Evening aarti around sunset", closed: [], minutes: 75, priority: 5, tags: ["spiritual", "heritage"], evening: true, model: { kind: "tank", size: 80, color: "#d8b88a" }, description: "Priests with brass lamps perform the Ganga aarti every evening. Watch from the steps or a boat." },
+    { id: "kashi-vishwanath", kind: "sight", wiki: "Kashi Vishwanath Temple", name: "Kashi Vishwanath Temple", area: "Vishwanath Gali", ll: [25.3109, 83.0107], price: "Free; phones and bags in lockers", cost: 0, verified: false, hours: "Timings not verified", closed: [], minutes: 60, priority: 5, tags: ["spiritual", "heritage"], model: { kind: "temple", size: 60, color: "#e8b923" }, description: "The gold-spired Shiva temple at the heart of the city, now reached through the wide new corridor from the river." },
+    { id: "manikarnika", kind: "sight", wiki: "Manikarnika Ghat", name: "Manikarnika Ghat", area: "North of Dashashwamedh", ll: [25.3107, 83.0139], price: "Free; no photos of cremations", cost: 0, verified: false, hours: "Open all day", closed: [], minutes: 20, priority: 4, tags: ["spiritual", "heritage"], description: "The burning ghat where pyres never go out. Watch quietly from a distance." },
+    { id: "assi-ghat", kind: "sight", wiki: "Assi Ghat", name: "Assi Ghat", area: "South end of the ghats", ll: [25.2868, 83.0068], price: "Free", cost: 0, verified: false, hours: "Morning aarti before sunrise", closed: [], minutes: 60, priority: 4, tags: ["spiritual", "heritage", "nature"], model: { kind: "tank", size: 60, color: "#d8b88a" }, description: "Start here at dawn for the Subah-e-Banaras aarti, then take a boat north along the ghats." },
+    { id: "sarnath", kind: "sight", wiki: "Dhamek Stupa", name: "Sarnath (Dhamek Stupa)", area: "Sarnath, 10 km north", ll: [25.3811, 83.0247], price: "Ticket price not verified", cost: null, verified: false, hours: "Sunrise to sunset", closed: [], minutes: 150, priority: 4, tags: ["heritage", "spiritual", "museums"], model: { kind: "temple", size: 70, color: "#b88a66" }, description: "Where the Buddha gave his first sermon. The great brick stupa, ruins and the museum with the lion capital." },
+    { id: "ramnagar-fort", kind: "sight", wiki: "Ramnagar Fort", name: "Ramnagar Fort", area: "East bank of the Ganga", ll: [25.2829, 83.0271], price: "Ticket price not verified", cost: null, verified: false, hours: "Timings not verified", closed: [], minutes: 75, priority: 3, tags: ["heritage", "museums"], model: { kind: "fort", size: 180, color: "#d9b48a" }, description: "The Kashi maharaja's sandstone fort, with a museum of vintage cars and royal palanquins." },
+    { id: "bhu-temple", kind: "sight", wiki: "New Vishwanath Temple", name: "New Vishwanath Temple, BHU", area: "Banaras Hindu University", ll: [25.2653, 82.9889], price: "Free", cost: 0, verified: false, hours: "Timings not verified", closed: [], minutes: 40, priority: 3, tags: ["spiritual"], model: { kind: "temple", size: 70, color: "#f4f1ea" }, description: "Tall white marble temple inside the leafy BHU campus, calm after the old city." },
+    { id: "blue-lassi", kind: "food", priority: 5, name: "Blue Lassi", area: "Near Manikarnika", ll: [25.311, 83.0126], price: "Price not verified", cost: 100, verified: false, hours: "Timings not verified", closed: [], minutes: 20, meals: ["s"], tags: ["food"], description: "Nearly a hundred kinds of lassi in a tiny blue room off the lane." },
+    { id: "deena-chaat", kind: "food", priority: 5, name: "Deena Chat Bhandar", area: "Luxa Road", ll: [25.3048, 83.0021], price: "Price not verified", cost: 80, verified: false, hours: "Evenings", closed: [], minutes: 25, meals: ["s"], tags: ["food"], description: "Banarasi tamatar chaat and palak patta chaat, since the 1960s." },
+    { id: "kashi-chaat", kind: "food", priority: 4, name: "Kashi Chat Bhandar", area: "Godowlia", ll: [25.3086, 83.007], price: "Price not verified", cost: 80, verified: false, hours: "Evenings", closed: [], minutes: 25, meals: ["s"], tags: ["food"], description: "Tamatar chaat, aloo tikki and basket chaat near the main crossing." },
+    { id: "ram-bhandar", kind: "food", priority: 4, name: "Ram Bhandar", area: "Thatheri Bazaar", ll: [25.3124, 83.0081], price: "Price not verified", cost: 60, verified: false, hours: "Mornings until sold out", closed: [], minutes: 25, meals: ["b"], tags: ["food"], description: "Kachori-sabzi then hot jalebi. Opens around 7:30 am and often sells out before 11." },
+    { id: "neelu-kachori", kind: "food", name: "Neelu Kachori Bhandar", area: "Kachori Gali", ll: [25.3114, 83.012], price: "Price not verified", cost: 50, verified: false, hours: "Early mornings", closed: [], minutes: 20, meals: ["b"], tags: ["food"], description: "Small hing kachoris with spicy chole in the lane named after them." },
+  ],
+};
