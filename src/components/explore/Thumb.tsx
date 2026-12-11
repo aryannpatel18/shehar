@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { Place } from "@/data/types";
 import { groupOf, KIND } from "./kinds";
+import { loadFoodPhotos } from "../ui/FoodPhotos";
 
 // One lookup per article for the session
 const cache = new Map<string, Promise<string | null>>();
@@ -34,16 +35,30 @@ const commons = (file: string, width: number) => `https://commons.wikimedia.org/
 
 export default function Thumb({ place, width = 480, className = "", showDish = true }: { place: Place; width?: number; className?: string; showDish?: boolean }) {
   const dish = place.menu?.[0]?.name;
-  const own = place.photoFiles?.[0] ?? place.menu?.find((m) => m.photo)?.photo;
+  const isFood = place.kind === "food";
+  // Food spots: real photos come from Google Places (with a key) or the shop's own Commons photo; cafes never fall back to a generic dish photo
+  const own = isFood ? null : place.photoFiles?.[0] ?? null;
   const [wikiSrc, setWikiSrc] = useState<string | null>(null);
+  const [foodSrc, setFoodSrc] = useState<{ id: string; src: string } | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (own || !place.wiki) return;
+    if (own || isFood || !place.wiki) return;
     let live = true;
     leadImage(place.wiki, width).then((s) => live && s && setWikiSrc(s));
     return () => { live = false; };
-  }, [own, place.wiki, width]);
-  const src = own ? commons(own, width) : wikiSrc;
+  }, [own, isFood, place.wiki, width]);
+  useEffect(() => {
+    if (!isFood) return;
+    let live = true;
+    loadFoodPhotos(place).then((ps) => {
+      const first = ps[0];
+      if (!live || !first) return;
+      const src = first.sourceName === "Google Maps" ? first.src.replace(/([?&])w=\d+/, `$1w=${Math.min(1600, Math.max(200, width))}`) : first.src;
+      setFoodSrc({ id: place.id, src });
+    });
+    return () => { live = false; };
+  }, [isFood, place, width]);
+  const src = own ? commons(own, width) : isFood ? (foodSrc?.id === place.id ? foodSrc.src : null) : wikiSrc;
 
   const g = groupOf(place);
   const k = KIND[g];
