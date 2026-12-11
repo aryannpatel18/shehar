@@ -22,6 +22,58 @@ export const PALETTE = {
   bldHigh: "#ffb4a2",
 };
 
+/** Night palette: deep blue land, dark water, glowing amber streets and lit windows on taller buildings. */
+export const NIGHT = {
+  land: "#16213a",
+  land2: "#1a2743",
+  park: "#1d3b3a",
+  wood: "#173330",
+  water: "#0e3a66",
+  road: "#3b4a6b",
+  roadCase: "#22304d",
+  roadMajor: "#ffb547",
+  roadMajorCase: "#a8561a",
+  rail: "#7d6cd6",
+  label: "#d9e2f2",
+};
+
+type Paint = [layer: string, prop: string, value: unknown];
+
+/** The paint values that change between day and night, so the map can switch with a smooth fade. */
+export function themePaint(night: boolean, hills = false): Paint[] {
+  const P = PALETTE, N = NIGHT;
+  const major = ["motorway", "trunk", "primary"];
+  const list: Paint[] = [
+    ["bg", "background-color", night ? N.land : P.land],
+    ["landuse", "fill-color", night
+      ? ["match", ["get", "class"], ["residential", "suburb", "neighbourhood"], N.land2, ["commercial", "retail"], "#2a2a4a", "#1b2540"]
+      : ["match", ["get", "class"], ["residential", "suburb", "neighbourhood"], P.land2, ["commercial", "retail"], "#ffd3b8", ["industrial"], "#e9d9f2", ["school", "college", "university", "hospital"], "#ffe7a3", "#f6dcb4"]],
+    ["park", "fill-color", night ? N.park : P.park],
+    ["park", "fill-outline-color", night ? N.park : "#5fb24f"],
+    ["landcover", "fill-color", night ? ["match", ["get", "class"], "wood", N.wood, N.park] : ["match", ["get", "class"], "wood", P.wood, P.park]],
+    ["water", "fill-color", night ? N.water : P.water],
+    ["waterway", "line-color", night ? N.water : P.water],
+    ["road-case", "line-color", ["match", ["get", "class"], major, night ? N.roadMajorCase : P.roadMajorCase, night ? N.roadCase : P.roadCase]],
+    ["road", "line-color", ["match", ["get", "class"], major, night ? N.roadMajor : P.roadMajor, ["secondary"], night ? "#c98a3a" : "#ffe08a", night ? N.road : P.road]],
+    ["rail", "line-color", night ? N.rail : P.rail],
+    ["buildings", "fill-extrusion-color", night
+      ? ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#26324f", 15, "#34406a", 30, "#4a4f86", 80, "#7a6fd0"]
+      : ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, P.bldLow, 15, "#ffcfa8", 30, P.bldHigh, 80, "#e98aa0"]],
+    ["road-name", "text-color", night ? "#c9d3e6" : "#6b4a2a"],
+    ["road-name", "text-halo-color", night ? "#16213a" : "#ffffff"],
+    ["water-name", "text-color", night ? "#8fc7ef" : "#0b4f7a"],
+    ["water-name", "text-halo-color", night ? N.water : "#bfe6fa"],
+    ["place", "text-color", night ? N.label : P.label],
+    ["place", "text-halo-color", night ? N.land : P.land],
+  ];
+  if (hills) list.push(["hillshade", "hillshade-shadow-color", night ? "#0a1022" : "#b0703a"], ["hillshade", "hillshade-highlight-color", night ? "#2c3a5e" : "#fff8e8"]);
+  return list;
+}
+
+export const themeSky = (night: boolean) => night
+  ? { "sky-color": "#0b1230", "horizon-color": "#3a2f6b", "fog-color": "#1a2140", "sky-horizon-blend": 0.7, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.85, "atmosphere-blend": 0 }
+  : { "sky-color": "#6cc3ef", "horizon-color": "#d8f0fb", "fog-color": "#fdf1dc", "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.6, "fog-ground-blend": 0.85, "atmosphere-blend": 0 };
+
 /**
  * Filter that drops OpenStreetMap buildings under each 3D landmark model,
  * so the model doesn't fight with the real footprint extrusion (z-fighting).
@@ -51,15 +103,9 @@ export function dioramaStyle(places: Place[] = [], opts: { hills?: boolean } = {
       // Terrain tiles load only for cities with hills (Jaipur's Aravallis, for example)
       ...(opts.hills ? DEM_SOURCES : {}),
     },
-    sky: {
-      "sky-color": "#6cc3ef",
-      "horizon-color": "#d8f0fb",
-      "fog-color": "#fdf1dc",
-      "sky-horizon-blend": 0.6,
-      "horizon-fog-blend": 0.6,
-      "fog-ground-blend": 0.85,
-      "atmosphere-blend": 0,
-    },
+    sky: themeSky(false),
+    // Colour changes (day and night) fade over most of a second
+    transition: { duration: 900, delay: 0 },
     light: { anchor: "map", color: "#fff1dc", intensity: 0.45, position: [1.4, 210, 35] },
     layers: [
       { id: "bg", type: "background", paint: { "background-color": P.land } },

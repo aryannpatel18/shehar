@@ -8,7 +8,7 @@ import Gallery from "./Gallery";
 import Thumb from "../explore/Thumb";
 import TopItems from "./TopItems";
 
-export default function PlaceDetail({ city, place, onBack, onPlan }: { city: City; place: Place; onBack: () => void; onPlan: () => void }) {
+export default function PlaceDetail({ city, place, onBack, onPlan, tags = [] }: { city: City; place: Place; onBack: () => void; onPlan: () => void; tags?: string[] }) {
   const food = place.kind === "food";
   return (
     <motion.div key={place.id} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
@@ -18,6 +18,11 @@ export default function PlaceDetail({ city, place, onBack, onPlan }: { city: Cit
       </p>
       <h2 className="font-display mt-2 text-[40px] leading-[1] tracking-[-0.025em]">{place.name}</h2>
       <p className="mt-2 text-[var(--mute)]">{place.area}, {city.name}</p>
+      {tags.length > 0 && (
+        <p className="mt-3 flex flex-wrap gap-2">
+          {tags.map((t) => <span key={t} className={`rounded-full px-3 py-1 text-[12.5px] font-semibold ${t === "Hidden gem" ? "bg-[#e7e5ff] text-[#3a2fb8]" : "bg-[#ffe0ea] text-[#a61e4d]"}`}>{t === "Hidden gem" ? "◆ " : "◉ "}{t}</span>)}
+        </p>
+      )}
       {place.wiki ? <Gallery title={place.wiki} name={place.name} skip={place.skipPhotos} /> : food ? <FoodPhotos place={place} /> : <Thumb place={place} width={800} className="mt-5 aspect-[2/1] rounded-[16px]" />}
       <p className="mt-5 text-[16px] leading-[1.65] text-[var(--ink2)]">{place.description}</p>
       {food && <TopItems place={place} />}
@@ -51,5 +56,5 @@ function directionsUrl(place: Place, city: City) {
 }
 
 function labelFor(kind: string) {
-  return ({ fort: "Fort", palace: "Palace", temple: "Temple", dome: "Tomb", tomb: "Tomb", charminar: "Monument", tiers: "Temple", durbar: "Palace", minar: "Minaret", lotus: "Temple", shrine: "Shrine", geodesic: "Temple", gate: "Gateway", museum: "Museum", station: "Landmark building", facade: "Palace", yantra: "Observatory", statue: "Monument", tank: "Temple tank" } as Record<string, string>)[kind] ?? "Sight";
+  return ({ fort: "Fort", palace: "Palace", temple: "Temple", dome: "Tomb", tomb: "Tomb", charminar: "Monument", tiers: "Temple", durbar: "Palace", dzong: "Palace", bodhi: "Temple", minar: "Minaret", lotus: "Temple", shrine: "Shrine", geodesic: "Temple", gate: "Gateway", museum: "Museum", station: "Landmark building", facade: "Palace", yantra: "Observatory", statue: "Monument", tank: "Temple tank" } as Record<string, string>)[kind] ?? "Sight";
 }
