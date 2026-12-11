@@ -17,7 +17,8 @@ export type ModelKind =
   | "shrine"
   | "tomb"
   | "charminar"
-  | "tiers";
+  | "tiers"
+  | "durbar";
 
 export type Interest = "heritage" | "food" | "museums" | "nature" | "spiritual";
 

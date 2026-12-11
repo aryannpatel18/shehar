@@ -359,7 +359,32 @@ const tiers: Builder = (s, c) => {
   return g;
 };
 
-const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine, tomb, charminar, tiers };
+/** Indo-Saracenic durbar palace (Mysore Palace): long three-storey front with an arcade, a tall central tower with a gilded dome, and domed corner towers. Size is the width. */
+const durbar: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), d = mat(shade(c, 0.7)), lite = mat(shade(c, 1.1)), gold = mat(GOLD, { metalness: 0.5 }), pink = mat("#d98c8c");
+  const h = s * 0.14, depth = s * 0.4;
+  g.add(box(s, h, depth, m));
+  g.add(box(s * 1.02, s * 0.012, depth * 1.02, lite, 0, h));
+  g.add(box(s * 0.8, h * 0.6, depth * 0.85, m, 0, h));
+  // Front arcade
+  for (let i = -7; i <= 7; i++) g.add(box(s * 0.035, h * 0.6, s * 0.01, d, i * s * 0.062, 0, depth / 2));
+  // Central tower and gilded dome
+  g.add(box(s * 0.16, h * 3, s * 0.16, m, 0, 0, depth * 0.1));
+  g.add(cyl(s * 0.075, s * 0.05, lite, 0, h * 3, depth * 0.1, 12));
+  g.add(dome(s * 0.08, gold, 0, h * 3 + s * 0.05, depth * 0.1, 14));
+  g.add(cone(s * 0.015, s * 0.06, gold, 0, h * 3 + s * 0.12, depth * 0.1, 6));
+  // Corner and flank towers with pink domes
+  for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5], [-0.22, 0.5], [0.22, 0.5]]) {
+    const px = x * s, pz = z * depth, tall = Math.abs(x) < 0.3 ? 2.2 : 1.9;
+    g.add(box(s * 0.07, h * tall, s * 0.07, m, px, 0, pz));
+    g.add(dome(s * 0.04, pink, px, h * tall, pz, 10));
+  }
+  for (const x of [-0.36, -0.1, 0.1, 0.36]) g.add(chhatri(s * 0.018, m, mat(WHITE), x * s, h * 1.6, depth * 0.3));
+  return g;
+};
+
+const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine, tomb, charminar, tiers, durbar };
 
 export function buildLandmark(kind: ModelKind, size: number, color = "#d9a066"): THREE.Group {
   const g = BUILDERS[kind](size, new THREE.Color(color));
