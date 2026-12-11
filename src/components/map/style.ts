@@ -81,6 +81,7 @@ export function dioramaStyle(places: Place[] = [], opts: { hills?: boolean } = {
           "fill-extrusion-vertical-gradient": true,
         },
       },
+      { id: "road-name", type: "symbol", source: "omt", "source-layer": "transportation_name", minzoom: 14.5, filter: ["in", ["get", "class"], ["literal", ["primary", "secondary", "tertiary", "minor"]]], layout: { "symbol-placement": "line", "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]], "text-font": ["Noto Sans Regular"], "text-size": ["interpolate", ["linear"], ["zoom"], 15, 10.5, 18, 13], "text-letter-spacing": 0.04, "text-max-angle": 30 }, paint: { "text-color": "#7a6650", "text-halo-color": "#ffffff", "text-halo-width": 1.4 } },
       { id: "water-name", type: "symbol", source: "omt", "source-layer": "water_name", layout: { "text-field": ["get", "name:en"], "text-font": ["Noto Sans Italic"], "text-size": 13 }, paint: { "text-color": "#1f5f7a", "text-halo-color": P.water, "text-halo-width": 1 } },
       { id: "place", type: "symbol", source: "omt", "source-layer": "place", filter: ["in", ["get", "class"], ["literal", ["suburb", "neighbourhood", "quarter", "town", "village"]]], layout: { "text-field": ["coalesce", ["get", "name:en"], ["get", "name"]], "text-font": ["Noto Sans Bold"], "text-size": ["interpolate", ["linear"], ["zoom"], 11, 11, 15, 16], "text-transform": "none" }, paint: { "text-color": P.label, "text-opacity": 0.55, "text-halo-color": P.land, "text-halo-width": 2 } },
     ],

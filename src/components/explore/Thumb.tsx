@@ -1,0 +1,60 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import type { Place } from "@/data/types";
+import { groupOf, KIND } from "./kinds";
+
+// One lookup per article for the session
+const cache = new Map<string, Promise<string | null>>();
+
+/** Lead image of a Wikipedia article (the REST summary thumbnail), or null. */
+function leadImage(title: string, width: number): Promise<string | null> {
+  let p = cache.get(title);
+  if (!p) {
+    p = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { thumbnail?: { source: string }; originalimage?: { source: string } } | null) => d?.thumbnail?.source ?? null)
+      .catch(() => null);
+    cache.set(title, p);
+  }
+  return p.then((src) => (src ? src.replace(/\/(\d+)px-([^/]+)$/, `/${width}px-$2`) : null));
+}
+
+const ICONS = {
+  food: <path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10" />,
+  cafe: <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-1 1.5 1 2 0 4M12 3c-1 1.5 1 2 0 4" />,
+  sight: <path d="M12 3c-1 2-4 3-4 6h8c0-3-3-4-4-6zM5 10h14M6.5 12v7M12 12v7M17.5 12v7M4 20.5h16" />,
+};
+
+/** Photo for a place: its own Commons photo (or a dish photo), else the Wikipedia lead image, else a coloured tile with the kind's icon. */
+/** Commons file name to a sized image URL (Special:FilePath redirects to the thumbnail). */
+const commons = (file: string, width: number) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/^File:/, ""))}?width=${width}`;
+
+export default function Thumb({ place, width = 480, className = "" }: { place: Place; width?: number; className?: string }) {
+  const own = place.photoFiles?.[0] ?? place.menu?.find((m) => m.photo)?.photo;
+  const [wikiSrc, setWikiSrc] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (own || !place.wiki) return;
+    let live = true;
+    leadImage(place.wiki, width).then((s) => live && s && setWikiSrc(s));
+    return () => { live = false; };
+  }, [own, place.wiki, width]);
+  const src = own ? commons(own, width) : wikiSrc;
+
+  const g = groupOf(place);
+  const k = KIND[g];
+  return (
+    <div className={`relative overflow-hidden ${className}`} style={{ background: `radial-gradient(120% 90% at 80% 0%, ${k.bg}, ${k.deep})` }}>
+      {(!src || failed) && (
+        <svg viewBox="0 0 24 24" aria-hidden className="absolute top-1/2 left-1/2 h-[38%] w-[38%] -translate-x-1/2 -translate-y-1/2 text-white/85" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+          {ICONS[g]}
+        </svg>
+      )}
+      {src && !failed && (
+        // eslint-disable-next-line @next/next/no-img-element -- remote Commons / partner thumbnails, already sized
+        <img src={src} alt="" loading="lazy" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
+      )}
+    </div>
+  );
+}
