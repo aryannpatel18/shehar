@@ -80,7 +80,7 @@ export const themeSky = (night: boolean) => night
  */
 function clearUnderLandmarks(places: Place[]): ExpressionSpecification | undefined {
   const parts = places
-    .filter((p) => p.model && !p.dayTrip)
+    .filter((p) => p.model)
     .map((p) => [">", ["distance", { type: "Point", coordinates: [p.ll[1], p.ll[0]] }], p.model!.clear ?? p.model!.size * 0.6 + 10] as ExpressionSpecification);
   return parts.length ? (["all", ...parts] as ExpressionSpecification) : undefined;
 }
