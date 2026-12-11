@@ -11,7 +11,7 @@ export default function PlaceDetail({ city, place, onBack, onPlan }: { city: Cit
     <motion.div key={place.id} initial={{ x: 40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: -40, opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}>
       <button onClick={onBack} className="eyebrow min-h-11 transition-colors hover:!text-[var(--ink)]">← All places</button>
       <p className="eyebrow mt-2" style={{ color: food ? "var(--accent)" : "var(--brass)" }}>
-        {food ? (place.style === "cafe" ? "Cafe" : "Street food") : place.model ? labelFor(place.model.kind) : "Sight"}
+        {food ? (place.style === "cafe" ? "Cafe" : "Street food") : place.label ?? (place.model ? labelFor(place.model.kind) : "Sight")}
       </p>
       <h2 className="font-display mt-2 text-[40px] leading-[1] tracking-[-0.025em]">{place.name}</h2>
       <p className="mt-2 text-[var(--mute)]">{place.area}, {city.name}</p>
@@ -47,5 +47,5 @@ function directionsUrl(place: Place, city: City) {
 }
 
 function labelFor(kind: string) {
-  return ({ fort: "Fort", palace: "Palace", temple: "Temple", dome: "Shrine", geodesic: "Temple", gate: "Gateway", museum: "Museum", station: "Landmark building", facade: "Palace", yantra: "Observatory", statue: "Monument", tank: "Temple tank" } as Record<string, string>)[kind] ?? "Sight";
+  return ({ fort: "Fort", palace: "Palace", temple: "Temple", dome: "Tomb", tomb: "Tomb", minar: "Minaret", lotus: "Temple", shrine: "Shrine", geodesic: "Temple", gate: "Gateway", museum: "Museum", station: "Landmark building", facade: "Palace", yantra: "Observatory", statue: "Monument", tank: "Temple tank" } as Record<string, string>)[kind] ?? "Sight";
 }

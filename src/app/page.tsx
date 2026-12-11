@@ -54,7 +54,7 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <Link href="/jaipur" className="mt-8 inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-[var(--paper)] px-6 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)]">Plan your own <span aria-hidden>→</span></Link>
+            <Link href="/plan" className="mt-8 inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-[var(--paper)] px-6 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)]">Plan your own <span aria-hidden>→</span></Link>
           </article>
         </div>
       </section>

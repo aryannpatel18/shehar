@@ -9,7 +9,7 @@ export interface Photo { src: string; large: string; file: string; caption?: str
 const cache = new Map<string, Promise<Photo[]>>();
 
 /** Drawings, maps, logos and flags that Wikipedia articles carry alongside the real photos. */
-const NOT_A_PHOTO = /\.(svg|gif|tiff?)$|(^|[\s_(-])(maps?|locator|logo|flag|icon|floor[\s_]?plan|site[\s_]?plan|diagram|seal|emblem|coat[\s_]of[\s_]arms|stamp)([\s_).,-]|$)/i;
+const NOT_A_PHOTO = /\.(svg|gif|tiff?)$|(^|[\s_(:-])(maps?|locator|logo|flag|icon|floor[\s_]?plan|site[\s_]?plan|diagram|seal|emblem|coat[\s_]of[\s_]arms|stamp)([\s_).,-]|$)/i;
 
 /** Wikimedia thumbnails come in fixed steps; pick a step and fall back to the URL as given. */
 const sized = (src: string, w: number) => src.replace(/\/(\d+)px-([^/]+)$/, `/${w}px-$2`);

@@ -50,7 +50,7 @@ export default function Hero() {
           <div className="flex items-center gap-1 text-[14.5px] text-[var(--paper)]/75">
             <a href="#cities" className="hidden rounded-full px-4 py-2 transition-colors hover:text-[var(--paper)] sm:block">Cities</a>
             <a href="#guide" className="hidden rounded-full px-4 py-2 transition-colors hover:text-[var(--paper)] sm:block">What&apos;s inside</a>
-            <Link href="/jaipur" className="ml-2 rounded-full border border-[var(--paper)]/25 px-4 py-2 text-[var(--paper)] transition-colors hover:border-[var(--paper)]/60">Open the Jaipur map</Link>
+            <Link href="/plan" className="ml-2 rounded-full border border-[var(--paper)]/25 px-4 py-2 text-[var(--paper)] transition-colors hover:border-[var(--paper)]/60">Plan a trip</Link>
           </div>
         </nav>
 

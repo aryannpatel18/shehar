@@ -6,10 +6,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useMemo, useState } from "react";
 import { CITIES, getCity } from "@/data";
-import type { Place } from "@/data/types";
+import type { Interest, Place } from "@/data/types";
 import type { Plan } from "@/lib/planner";
 import PlaceDetail from "./ui/PlaceDetail";
-import Planner from "./ui/Planner";
+import Planner, { type PlanForm } from "./ui/Planner";
 import Search from "./ui/Search";
 
 // Start downloading the map code as soon as this module loads, in parallel with hydration
@@ -36,7 +36,9 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [selected, setSelected] = useState<string | null>(params.get("place"));
   const [filter, setFilter] = useState<Filter>("all");
   const [budget, setBudget] = useState<Budget>("any");
-  const [tab, setTab] = useState<"explore" | "plan">("explore");
+  const [tab, setTab] = useState<"explore" | "plan">(params.get("tab") === "plan" ? "plan" : "explore");
+  // Settings handed over from the /plan page
+  const [initial] = useState(() => readPlanParams(params));
   const [plan, setPlan] = useState<Plan | null>(null);
   const [day, setDay] = useState(0);
   const [mustSee, setMustSee] = useState<string | undefined>();
@@ -87,7 +89,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
           <AnimatePresence mode="wait">
             {tab === "plan" ? (
               <motion.div key="plan" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <Planner city={city} plan={plan} day={day} mustSee={mustSee} cities={CITIES} onPlan={(p) => { setPlan(p); setDay(0); setSelected(null); setMustSee(undefined); }} onDay={setDay} onCity={(id) => router.push(`/${id}`)} />
+                <Planner city={city} plan={plan} day={day} mustSee={mustSee} cities={CITIES} onPlan={(p) => { setPlan(p); setDay(0); setSelected(null); setMustSee(undefined); }} onDay={setDay} onCity={(id) => router.push(`/${id}?tab=plan`)} initial={initial} />
               </motion.div>
             ) : place ? (
               <PlaceDetail key={place.id} city={city} place={place} onBack={() => setSelected(null)} onPlan={() => { setMustSee(place.id); setTab("plan"); }} />
@@ -123,4 +125,13 @@ export default function Explorer({ cityId }: { cityId: string }) {
       </aside>
     </div>
   );
+}
+
+/** Reads ?days=2&i=heritage,food&pace=relaxed&budget=mid&start=0 from the /plan page. */
+function readPlanParams(p: URLSearchParams): Partial<PlanForm> | undefined {
+  if (!p.has("days")) return undefined;
+  const interests = (p.get("i") ?? "").split(",").filter((x): x is Interest => ["heritage", "food", "museums", "nature", "spiritual"].includes(x));
+  const pace = p.get("pace") === "packed" ? "packed" : "relaxed";
+  const budget = (["low", "mid", "high"] as const).find((b) => b === p.get("budget")) ?? "mid";
+  return { days: Math.min(5, Math.max(1, Number(p.get("days")) || 2)), start: Math.min(13, Math.max(0, Number(p.get("start")) || 0)), interests: interests.length ? interests : ["heritage", "food"], pace, budget };
 }

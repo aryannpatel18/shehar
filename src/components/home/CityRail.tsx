@@ -6,8 +6,6 @@ import { useRef } from "react";
 import type { CityCard } from "@/data/upcoming";
 import { LandmarkShape } from "./Landmarks";
 
-const WORDS = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
-
 export default function CityRail({ cards, counts }: { cards: CityCard[]; counts: Record<string, { food: number; sights: number }> }) {
   const rail = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
@@ -25,7 +23,7 @@ export default function CityRail({ cards, counts }: { cards: CityCard[]; counts:
         <div>
           <p className="eyebrow">01 · Cities</p>
           <h2 className="font-display mt-3 text-[clamp(38px,5vw,64px)] leading-[0.98] tracking-[-0.025em]">Popular cities</h2>
-          <p className="mt-3 max-w-[40ch] text-[var(--mute)]">{WORDS[live] ?? live} are mapped so far. More are on the way.</p>
+          <p className="mt-3 max-w-[40ch] text-[var(--mute)]">{live} cities mapped so far, with more on the way.</p>
         </div>
         <div className="flex gap-2">
           <button aria-label="Previous cities" onClick={() => step(-1)} className="grid h-12 w-12 place-items-center rounded-full border border-[var(--line2)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--ink)] hover:text-[var(--paper)]"><Arrow dir={-1} /></button>
