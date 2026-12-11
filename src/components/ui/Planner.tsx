@@ -42,9 +42,9 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
         <div>
           <span className="field-label">Days</span>
           <span className="field inline-flex items-center gap-1 px-1">
-            <button aria-label="Fewer days" className="h-10 w-10 text-2xl font-bold" onClick={() => setForm((f) => ({ ...f, days: Math.max(1, f.days - 1) }))}>−</button>
-            <b className="min-w-[4.5em] text-center">{form.days} day{form.days > 1 ? "s" : ""}</b>
-            <button aria-label="More days" className="h-10 w-10 text-2xl font-bold" onClick={() => setForm((f) => ({ ...f, days: Math.min(5, f.days + 1) }))}>+</button>
+            <button aria-label="Fewer days" className="h-10 w-10 text-xl text-[var(--ink2)]" onClick={() => setForm((f) => ({ ...f, days: Math.max(1, f.days - 1) }))}>−</button>
+            <b className="num min-w-[4.5em] text-center font-medium">{form.days} day{form.days > 1 ? "s" : ""}</b>
+            <button aria-label="More days" className="h-10 w-10 text-xl text-[var(--ink2)]" onClick={() => setForm((f) => ({ ...f, days: Math.min(5, f.days + 1) }))}>+</button>
           </span>
         </div>
         <div>
@@ -54,7 +54,7 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
           </select>
         </div>
       </div>
-      <span className="field-label">What do you love?</span>
+      <span className="field-label">Interests</span>
       <div className="flex flex-wrap gap-2">
         {INTERESTS.map(([k, l]) => <button key={k} className="chip" aria-pressed={form.interests.includes(k)} onClick={() => toggle(k)}>{l}</button>)}
       </div>
@@ -69,19 +69,19 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
         <option value="mid">Mixed, up to ₹450 a stop</option>
         <option value="high">Anything, cafes and restaurants too</option>
       </select>
-      <div className="mt-4"><button className="btn-primary" onClick={go}>{plan ? "Rebuild my plan" : "Build my plan"}</button></div>
+      <div className="mt-7"><button className="btn-primary w-full justify-center" onClick={go}>{plan ? "Rebuild my plan" : "Build my plan"}</button></div>
 
       {plan && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mt-5">
-          {plan.warnings.map((w) => <p key={w} className="my-2 rounded-lg bg-[var(--food)]/15 px-3 py-2 text-sm">{w}</p>)}
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }} className="mt-8 border-t border-[var(--line)] pt-6">
+          {plan.warnings.map((w) => <p key={w} className="my-2 rounded-xl border border-[var(--accent)]/25 bg-[var(--accent)]/[.06] px-4 py-2.5 text-sm text-[var(--ink2)]">{w}</p>)}
           <div className="flex flex-wrap gap-2">
             {plan.days.map((_, i) => <button key={i} className="chip" aria-pressed={i === day} onClick={() => { onDay(i); document.getElementById(`plan-day-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Day {i + 1}</button>)}
           </div>
           {plan.days.map((d, i) => (
             <div key={i} id={`plan-day-${i}`} onClick={() => i !== day && onDay(i)} className={`scroll-mt-4 transition-opacity ${i === day ? "" : "cursor-pointer opacity-50 hover:opacity-80"}`}>
-              <h4 className="font-display mt-5 mb-1 flex justify-between text-[22px]">Day {i + 1}<small className="font-sans text-sm text-[var(--mute)]">{WEEKDAYS[d.weekday]}</small></h4>
+              <h4 className="mt-7 mb-2 flex items-baseline justify-between border-b border-[var(--ink)] pb-2"><span className="font-display text-[28px] leading-none">Day {i + 1}</span><small className="eyebrow">{WEEKDAYS[d.weekday]}</small></h4>
               {d.note && <p className="text-sm text-[var(--mute)]">{d.note}</p>}
-              <ol className="ml-[72px] border-l-[3px] border-[var(--line)]">
+              <ol className="mt-3 ml-[72px] border-l border-[var(--line2)]">
                 {d.stops.map((s, j) => {
                   const prev = d.stops[j - 1];
                   const free = prev ? s.start - s.travel - (prev.start + prev.minutes) : 0;
@@ -90,9 +90,9 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
                   <motion.li key={s.place.id + j} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: j * 0.05 }} className="relative pb-2.5 pl-5">
                     {free >= 45 && <span className="block pb-1 text-[13px] text-[var(--mute)]">Free time, about {freeTime(free)}</span>}
                     {s.travel > 0 && <span className="block pb-1 text-[13px] text-[var(--mute)]">{s.travel} min by auto or cab</span>}
-                    <time className="absolute -left-[78px] w-[64px] text-right text-sm font-bold whitespace-nowrap tabular-nums" style={{ top: lift + 2 }}>{formatTime(s.start)}</time>
-                    <span className="absolute -left-[8px] h-[13px] w-[13px] rounded-full border-2 border-[var(--card)]" style={{ top: lift + 6, background: s.place.kind === "food" ? "var(--food)" : "var(--trip)" }} />
-                    <b className="block leading-tight">{s.place.name}</b>
+                    <time className="absolute -left-[78px] w-[64px] text-right text-[13.5px] font-medium whitespace-nowrap tabular-nums text-[var(--ink2)]" style={{ top: lift + 2 }}>{formatTime(s.start)}</time>
+                    <span className="absolute -left-[5px] h-[9px] w-[9px] rounded-full ring-[3px] ring-[var(--paper)]" style={{ top: lift + 7, background: s.place.kind === "food" ? "var(--food)" : "var(--trip)" }} />
+                    <span className="block leading-tight font-medium">{s.place.name}</span>
                     <span className="text-sm text-[var(--mute)]">{s.place.cost == null ? "Price unverified" : s.place.cost === 0 ? "Free" : `About ₹${s.place.cost}${s.place.verified ? "" : " (unverified)"}`} · {s.minutes} min</span>
                   </motion.li>
                   );
@@ -100,11 +100,11 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
               </ol>
             </div>
           ))}
-          <div className="mt-5 rounded-2xl bg-[var(--sight)]/20 p-4">
-            Tickets and food, per person
-            <strong className="font-display block text-[28px]">About ₹{plan.cost.toLocaleString("en-IN")}</strong>
-            {plan.hasUnknownCost && <span>plus a few unverified tickets. </span>}
-            <span className="text-sm text-[var(--mute)]">Excludes transport and stay. Food uses the middle of listed price ranges.</span>
+          <div className="grain relative mt-7 overflow-hidden rounded-[20px] bg-[var(--night)] p-6 text-[var(--paper)]">
+            <span className="eyebrow !text-[var(--brass-lt)]">Tickets and food, per person</span>
+            <strong className="font-display num mt-2 block text-[44px] leading-none font-normal">About ₹{plan.cost.toLocaleString("en-IN")}</strong>
+            {plan.hasUnknownCost && <span className="mt-2 block text-sm text-[var(--paper)]/80">plus a few unverified tickets.</span>}
+            <span className="mt-3 block text-[13px] text-[var(--paper)]/60">Excludes transport and stay. Food uses the middle of listed price ranges.</span>
           </div>
           <div className="mt-3 flex items-center gap-3">
             <button className="btn-ghost" onClick={async () => { try { await navigator.clipboard.writeText(planToText(city, plan)); setCopied("Copied"); } catch { setCopied("Copy is blocked here"); } }}>Copy plan</button>
