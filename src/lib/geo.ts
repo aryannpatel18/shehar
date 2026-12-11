@@ -6,5 +6,18 @@ export function km(a: [number, number], b: [number, number]): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-/** Rough city travel time in minutes by auto or cab. */
-export const travelMinutes = (a: [number, number], b: [number, number]) => Math.round(10 + km(a, b) * 4);
+/** Stops closer than this (straight line, km) are walked rather than driven. */
+export const WALK_KM = 0.8;
+
+/** True when the hop between two points is short enough to walk. */
+export const isWalk = (a: [number, number], b: [number, number]) => km(a, b) <= WALK_KM;
+
+/**
+ * Rough travel time in minutes. Short hops are on foot (about 4 km/h along winding lanes, 1.3x the straight line);
+ * longer ones by auto or cab, with open roads beyond 8 km going faster than city streets.
+ */
+export const travelMinutes = (a: [number, number], b: [number, number]) => {
+  const d = km(a, b);
+  if (d <= WALK_KM) return Math.max(3, Math.round(((d * 1.3) / 4) * 60));
+  return Math.round(10 + Math.min(d, 8) * 4 + Math.max(0, d - 8) * 2.2);
+};
