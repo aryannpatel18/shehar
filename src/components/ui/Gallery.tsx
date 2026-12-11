@@ -96,6 +96,8 @@ export default function Gallery({ title, name, skip = [] }: { title: string; nam
 function Viewer({ photos, start, name, onClose: close }: { photos: Photo[]; start: number; name: string; onClose: (last: number) => void }) {
   const [i, setI] = useState(start);
   const onClose = useCallback(() => close(i), [close, i]);
+  // A drag that ends on the backdrop (mid-transition, no photo under the pointer) must not count as a click to close
+  const dragged = useRef(0);
   const step = useCallback((d: number) => setI((x) => (x + d + photos.length) % photos.length), [photos.length]);
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); };
@@ -104,13 +106,14 @@ function Viewer({ photos, start, name, onClose: close }: { photos: Photo[]; star
   }, [onClose, step]);
   const p = photos[i];
   return (
-    <motion.div role="dialog" aria-modal="true" aria-label={`Photos of ${name}`} onClick={onClose}
+    <motion.div role="dialog" aria-modal="true" aria-label={`Photos of ${name}`} onClick={() => { if (Date.now() - dragged.current > 400) onClose(); }}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#0b1416]/92 p-4 backdrop-blur-sm">
       <AnimatePresence mode="wait">
         <motion.img key={p.file} src={p.large} alt={p.caption || name} onClick={(e) => e.stopPropagation()}
           drag={photos.length > 1 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.6}
-          onDragEnd={(_, info) => { if (Math.abs(info.offset.x) > 60) step(info.offset.x < 0 ? 1 : -1); }}
+          onDragStart={() => { dragged.current = Date.now(); }}
+          onDragEnd={(_, info) => { dragged.current = Date.now(); if (Math.abs(info.offset.x) > 60) step(info.offset.x < 0 ? 1 : -1); }}
           initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}
           className="max-h-[82vh] max-w-full touch-pan-y rounded-xl object-contain shadow-2xl" draggable={false} />
       </AnimatePresence>
