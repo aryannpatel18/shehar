@@ -6,24 +6,24 @@
  * so they sit with the sandstone tones of the landmark art.
  */
 :root {
-  --paper: #f6f1e7;
-  --paper2: #efe7d8;
-  --card: #fffdf8;
-  --ink: #1b1915;
-  --ink2: #3a362f;
-  --mute: #776e61;
-  --line: #e3d9c6;
-  --line2: #d4c7ae;
-  --night: #111a19;
-  --night2: #1b2725;
-  --accent: #b23f26;
-  --brass: #b08b45;
-  --brass-lt: #e3c88f;
+  --paper: #fbf8f3;
+  --paper2: #f3ece0;
+  --card: #ffffff;
+  --ink: #14171c;
+  --ink2: #2e333b;
+  --mute: #5c636d;
+  --line: #e7e0d3;
+  --line2: #d3cabb;
+  --night: #0c3a42;
+  --night2: #0f4f5a;
+  --accent: #c23a1e;
+  --brass: #8a5a00;
+  --brass-lt: #f6c453;
 
-  --food: #b23f26;
-  --sight: #23332f;
-  --cafe: #6e4b33;
-  --trip: #1b1915;
+  --food: #d9462b;
+  --sight: #e8a317;
+  --cafe: #138a8a;
+  --trip: #3a2fb8;
 
   /* kept for older references */
   --table: var(--paper2);
@@ -62,17 +62,17 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
 
 /* Map pins: a slim teardrop with a thin paper ring */
 .pin { display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; cursor: pointer; animation: pin-drop .8s var(--ease-out) both; animation-delay: var(--d, 0ms); }
-.pin-head { width: 34px; height: 34px; border-radius: 50% 50% 50% 3px; transform: rotate(-45deg); display: grid; place-items: center; border: 2px solid var(--card); box-shadow: 0 10px 18px -6px rgba(27,25,21,.45), 0 2px 4px rgba(27,25,21,.2); transition: transform .35s var(--ease-out); }
+.pin-head { width: 36px; height: 36px; border-radius: 50% 50% 50% 3px; transform: rotate(-45deg); display: grid; place-items: center; border: 2.5px solid #fff; box-shadow: 0 10px 18px -6px rgba(27,25,21,.45), 0 2px 4px rgba(27,25,21,.2); transition: transform .35s var(--ease-out); }
 .pin-head > * { transform: rotate(45deg); }
 .pin-head svg { width: 16px; height: 16px; }
 .pin-head b { font: 600 14px var(--font-text), sans-serif; font-variant-numeric: tabular-nums; }
 .pin-food .pin-head { background: var(--food); color: #fff; }
-.pin-sight .pin-head { background: var(--sight); color: var(--brass-lt); }
-.pin.is-num .pin-head { background: var(--trip); color: var(--paper); }
+.pin-sight .pin-head { background: var(--sight); color: #3a2600; }
+.pin.is-num .pin-head { background: var(--trip); color: #fff; }
 .pin-stick { width: 1.5px; height: 10px; background: rgba(27,25,21,.45); }
-.pin-label { position: absolute; bottom: 54px; white-space: nowrap; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 5px 11px; font-weight: 500; font-size: 13px; letter-spacing: .01em; box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .25s, transform .3s var(--ease-out); transform: translateY(6px); }
-.pin:hover .pin-label, .pin.is-selected .pin-label, .pin:focus-visible .pin-label { opacity: 1; transform: none; }
-.pin:hover .pin-head, .pin.is-selected .pin-head { transform: rotate(-45deg) scale(1.16); }
+.pin-label { position: absolute; bottom: 54px; white-space: nowrap; background: var(--card); color: var(--ink); border-radius: 8px; padding: 5px 11px; font-weight: 500; font-size: 13px; letter-spacing: .01em; box-shadow: 0 10px 24px -8px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .25s, transform .3s var(--ease-out); transform: translateY(6px); }
+.pin:hover .pin-label, .pin.is-selected .pin-label, .pin.is-hover .pin-label, .pin:focus-visible .pin-label { opacity: 1; transform: none; }
+.pin:hover .pin-head, .pin.is-selected .pin-head, .pin.is-hover .pin-head { transform: rotate(-45deg) scale(1.16); }
 .pin.is-dim { opacity: .28; filter: grayscale(1); }
 .pin.is-selected::after { content: ""; position: absolute; bottom: -5px; width: 34px; height: 12px; border-radius: 50%; border: 1.5px solid var(--accent); animation: pin-ring 1.8s var(--ease-out) infinite; }
 @keyframes pin-drop { from { transform: translateY(-40px); opacity: 0; } }
@@ -103,5 +103,19 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
 .panel-scroll { scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 
 /* Fine grain over dark sections, so flat colour reads like printed stock */
-.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+.grain::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .04; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+.pin.is-hover { z-index: 5; }
+
+/* Map buttons (2D/3D, zoom, recenter) */
+.map-btn { display: grid; place-items: center; width: 44px; height: 44px; background: var(--card); color: var(--ink); transition: background .2s; }
+.map-btn:hover { background: var(--paper2); }
+.map-btn + .map-btn { border-top: 1px solid var(--line); }
+
+/* Bottom sheet scroll area keeps momentum on iOS and does not chain to the page */
+.sheet-scroll { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.sheet-scroll::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+@media (max-width: 767px) { .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; } .maplibregl-ctrl-attrib { display: none; } }

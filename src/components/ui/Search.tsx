@@ -48,7 +48,7 @@ export default function Search({ onPlace, size = "md" }: { onPlace?: (cityId: st
       />
       {size === "lg" && (
         <button type="button" onClick={() => (results[0] ? pick(results[0].city, results[0].place) : setOpen(true))}
-          className="absolute top-2 right-2 h-12 rounded-full bg-[var(--ink)] px-6 text-[15px] font-semibold text-[var(--paper)] transition-colors hover:bg-[var(--accent)]">Search</button>
+          className="absolute top-2 right-2 h-12 rounded-full bg-[var(--accent)] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#a5301a]">Search</button>
       )}
       {open && v && (
         <div className={`absolute right-0 left-0 z-30 ${size === "lg" ? "top-[72px]" : "top-[54px]"} overflow-hidden rounded-2xl bg-[var(--card)] py-1.5 shadow-[0_24px_60px_-20px_rgba(27,25,21,.45)] ring-1 ring-[var(--line)]`}>
