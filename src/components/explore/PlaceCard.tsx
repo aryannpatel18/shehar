@@ -32,7 +32,7 @@ export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid",
             <span className="num text-[14px] font-semibold text-[var(--ink)]">{priceText(p)}</span>
             {p.cost ? <span className="text-[12px] text-[var(--mute)]">{per}</span> : null}
             {p.menu?.[0] && <span className="ml-auto truncate text-[12px] text-[var(--ink2)]">Try: {p.menu[0].name}</span>}
-            {!p.menu?.[0] && !p.verified && p.cost != null && <span className="ml-auto text-[11.5px] font-medium text-[#7a4b00]">unverified</span>}
+            {!p.menu?.[0] && !p.verified && p.cost != null && p.cost > 0 && <span className="ml-auto text-[11.5px] font-medium text-[#7a4b00]">unverified</span>}
           </span>
         </span>
       </button>
@@ -70,7 +70,7 @@ export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid",
         ) : (
           <p className="mt-2 line-clamp-2 text-[13px] leading-snug text-[var(--ink2)]">{p.description}</p>
         )}
-        {!p.verified && p.cost != null && <p className="mt-auto pt-2 text-[11.5px] font-medium text-[#7a4b00]">Price not verified</p>}
+        {!p.verified && p.cost != null && p.cost > 0 && <p className="mt-auto pt-2 text-[11.5px] font-medium text-[#7a4b00]">Price not verified</p>}
       </div>
     </button>
   );

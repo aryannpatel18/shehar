@@ -147,7 +147,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
           hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 560 } : { bottom: sheetH }} />
       </div>
 
-      {(desktop || snap !== "full") && <MapButtons mode={mode} setMode={setMode} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} bottom={sheetH} />}
+      {(desktop || snap !== "full") && <MapButtons mode={mode} setMode={setMode} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} />}
 
       {desktop && dayTrips.length > 0 && (
         <div className="absolute top-4 right-[76px] z-10 flex flex-col items-end gap-2">
@@ -168,7 +168,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
             </div>
           </CityBanner>
           <div className="px-6 pt-5">{header}</div>
-          <div ref={tabBar} className="sticky top-0 z-20 bg-[var(--paper)]/95 px-6 pt-4 pb-3 backdrop-blur">{tabs}</div>
+          <div ref={tabBar} className="sticky top-0 z-20 border-b border-[var(--line)] bg-[var(--paper)] px-6 pt-4 pb-3 shadow-[0_10px_16px_-14px_rgba(12,58,66,.35)]">{tabs}</div>
           <div className="px-6 pt-1 pb-8">{body}</div>
         </aside>
       ) : (
@@ -236,7 +236,7 @@ function CardRow({ title, count, items, onOpen, onHover, onAll, wide }: { title:
       </div>
       <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-px-6 px-6 pb-3">
         {items.map((p) => (
-          <div key={p.id} className={`shrink-0 snap-start ${wide ? "w-[236px]" : "w-[68vw] max-w-[280px]"}`}>
+          <div key={p.id} className={`shrink-0 snap-start ${wide ? "w-[42%]" : "w-[68vw] max-w-[280px]"}`}>
             <PlaceCard place={p} onOpen={onOpen} onHover={onHover} />
           </div>
         ))}
@@ -297,9 +297,9 @@ function FilterBar({ filter, setFilter, counts, budget, setBudget, sort, setSort
   );
 }
 
-function MapButtons({ mode, setMode, onRecenter, desktop, bottom }: { mode: "3d" | "2d"; setMode: (m: "3d" | "2d") => void; onRecenter: () => void; desktop: boolean; bottom: number }) {
+function MapButtons({ mode, setMode, onRecenter, desktop }: { mode: "3d" | "2d"; setMode: (m: "3d" | "2d") => void; onRecenter: () => void; desktop: boolean }) {
   return (
-    <div style={desktop ? undefined : { bottom: bottom + 12 }} className={`absolute z-10 flex overflow-hidden rounded-2xl shadow-[0_12px_30px_-12px_rgba(12,58,66,.5)] ring-1 ring-black/5 transition-[bottom] duration-300 ${desktop ? "top-4 right-4 flex-col" : "right-3 flex-col"}`}>
+    <div className={`absolute z-10 flex flex-col overflow-hidden rounded-2xl shadow-[0_12px_30px_-12px_rgba(12,58,66,.5)] ring-1 ring-black/5 ${desktop ? "top-4 right-4" : "top-[70px] right-3"}`}>
       <button className="map-btn text-[13px] font-semibold" aria-label={mode === "3d" ? "Switch to flat map" : "Switch to 3D map"} onClick={() => setMode(mode === "3d" ? "2d" : "3d")}>{mode === "3d" ? "2D" : "3D"}</button>
       <button className="map-btn" aria-label="Back to city overview" onClick={onRecenter}>
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
