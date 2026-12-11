@@ -195,7 +195,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
       <AnimatePresence>
         {night && nightTip && (desktop || snap !== "full") && (
           <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
-            className={`pointer-events-none absolute z-10 max-w-[300px] rounded-2xl bg-[#101a33]/90 px-4 py-3 text-[13px] leading-snug text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,.6)] ring-1 ring-white/10 backdrop-blur ${desktop ? "top-4 left-[calc(clamp(440px,38vw,560px)+32px)]" : "top-[70px] left-3 max-w-[calc(100vw-90px)]"}`}>
+            className={`pointer-events-none absolute z-10 max-w-[300px] rounded-2xl bg-[#101a33]/90 px-4 py-3 text-[13px] leading-snug text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,.6)] ring-1 ring-white/10 backdrop-blur ${desktop ? "bottom-6 left-[calc(clamp(440px,38vw,560px)+32px)]" : "top-[70px] left-3 max-w-[calc(100vw-90px)]"}`}>
             <p className="font-semibold text-[#ffd27a]">Night map</p>
             <p className="mt-0.5 text-white/85">Glowing pins are monuments lit up after dark and food spots that stay open late.</p>
           </motion.div>

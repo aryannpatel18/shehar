@@ -44,7 +44,7 @@ export const jaipur: CityGuide = {
     { id: "masala-chai", name: "Masala chai", blurb: "Strong, sweet and full of ginger and cardamom. Jaipur runs on it.", price: "₹20", veg: true, places: ["gulab-ji-chai", "wind-view-cafe", "stag-cafe", "tapri-central"] },
   ],
   night: {
-    lit: ["hawa-mahal", "albert-hall", "jal-mahal", "nahargarh", "amber-fort", "patrika-gate", "birla-mandir"],
+    lit: ["hawa-mahal", "city-palace", "albert-hall", "jal-mahal", "nahargarh", "amber-fort", "patrika-gate", "birla-mandir"],
     late: ["masala-chowk", "bar-palladio", "rawat-kachori", "tapri-central"],
   },
 };

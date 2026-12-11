@@ -28,7 +28,7 @@ export const NIGHT = {
   land2: "#1a2743",
   park: "#1d3b3a",
   wood: "#173330",
-  water: "#0a2745",
+  water: "#0e3a66",
   road: "#3b4a6b",
   roadCase: "#22304d",
   roadMajor: "#ffb547",

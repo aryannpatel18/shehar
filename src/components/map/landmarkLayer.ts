@@ -31,7 +31,7 @@ export class LandmarkLayer implements CustomLayerInterface {
   /** Night: moonlight on every model, and warm floodlights from below on the monuments that are lit up. */
   private nightLights(flood: boolean) {
     const g = new THREE.Group();
-    g.add(new THREE.AmbientLight(0x5868a8, flood ? 0.7 : 0.55));
+    g.add(new THREE.AmbientLight(0x6f80c0, flood ? 0.7 : 0.95));
     g.add(new THREE.HemisphereLight(0x8094d8, 0x1a1830, 0.9));
     if (flood) {
       const up = new THREE.DirectionalLight(0xffb45e, 3.2);
