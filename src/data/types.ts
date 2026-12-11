@@ -73,6 +73,8 @@ export interface City {
   center: [number, number];
   zoom: number;
   bearing?: number;
+  /** Load 3D terrain and hillshade (costs extra tile downloads). */
+  hills?: boolean;
   /** Accent colour used on the city card. */
   accent: string;
   places: Place[];

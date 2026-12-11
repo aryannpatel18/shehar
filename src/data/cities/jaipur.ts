@@ -10,6 +10,7 @@ export const jaipur: City = {
   center: [75.822, 26.935],
   zoom: 12.6,
   bearing: -8,
+  hills: true,
   accent: "#e07a8b",
   places: [
     { id: "amber-fort", kind: "sight", wiki: "Amer Fort", name: "Amber Fort", area: "Amer, 11 km north", ll: [26.9855, 75.8513], price: "₹200 Indians, ₹1,000 foreign visitors", cost: 200, verified: true, source: HIKE, hours: "8 am to 5:30 pm, light show in the evening", closed: [], minutes: 150, priority: 5, tags: ["heritage"], model: { kind: "fort", size: 260, rotation: 10, color: "#e0b070" }, description: "Hilltop fort-palace of honey sandstone with the mirror-walled Sheesh Mahal above Maota lake." },
