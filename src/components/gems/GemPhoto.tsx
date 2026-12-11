@@ -8,9 +8,9 @@ import type { Gem } from "@/lib/gems";
 // One lookup per gem for the session
 const cache = new Map<string, Promise<string | null>>();
 
-// Words too common to prove an article is about this place
-const COMMON = new Set(["temple", "mandir", "the", "and", "of", "ghat", "beach", "lake", "fort", "park", "garden", "gardens", "museum", "church", "point", "falls", "view", "viewpoint", "road", "market", "street", "hill", "hills", "old", "new", "village", "island", "house", "palace", "gate", "masjid", "mosque", "baoli", "kund", "trail", "walk", "cafe", "sri", "shri", "shree", "monastery", "gompa", "bazaar", "tank", "well", "stepwell", "cave", "caves", "waterfall", "dam", "bridge", "tomb", "complex", "area", "art", "gallery", "centre", "center"]);
-const words = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !COMMON.has(w));
+// Small words that do not need to appear in a matching article title
+const SKIP = new Set(["the", "and", "of", "ka", "ki", "ke", "de", "da", "la", "sri", "shri", "shree"]);
+const words = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !SKIP.has(w));
 
 type Page = { title: string; thumbnail?: { source: string } };
 const api = (q: string) =>
@@ -21,14 +21,15 @@ const api = (q: string) =>
 
 /**
  * Photo for a gem that has no Wikipedia title of its own: a nearby Wikipedia article (or a title search) whose name
- * contains every distinctive word of the place's name, so a gem never borrows the photo of something else.
+ * contains every word of the place's name, so a gem never borrows the photo of something else.
  */
 function findPhoto(g: Gem): Promise<string | null> {
   let p = cache.get(g.key);
   if (!p) {
     const want = words(g.place.name);
-    // Every distinctive word of the place has to be in the article title ("Beatles Ashram" never takes "The Beatles")
-    const match = (pages: Page[]) => pages.find((x) => { const t = words(x.title); return x.thumbnail && want.every((w) => t.includes(w)); })?.thumbnail?.source ?? null;
+    // Every word of the place's name has to be in the article title ("Beatles Ashram" never takes "The Beatles",
+    // "Puducherry Museum" never takes a Puducherry temple); logos and animations are skipped
+    const match = (pages: Page[]) => pages.find((x) => { const t = words(x.title); return x.thumbnail && !/\.(svg|gif)/i.test(x.thumbnail.source) && want.every((w) => t.includes(w)); })?.thumbnail?.source ?? null;
     const [lat, lng] = g.place.ll;
     p = want.length === 0
       ? Promise.resolve(null)

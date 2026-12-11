@@ -14,7 +14,8 @@ function leadImage(title: string, width: number): Promise<string | null> {
   if (!p) {
     p = fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { thumbnail?: { source: string }; originalimage?: { source: string } } | null) => d?.thumbnail?.source ?? null)
+      // Logos (SVG) and animations (GIF) are not photos of the place
+      .then((d: { thumbnail?: { source: string }; originalimage?: { source: string } } | null) => (d?.thumbnail && !/\.(svg|gif)/i.test(d.thumbnail.source) ? d.thumbnail.source : null))
       .catch(() => null);
     cache.set(title, p);
   }
