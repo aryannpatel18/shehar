@@ -12,6 +12,9 @@ const cache = new Map<string, Promise<string | null>>();
 const SKIP = new Set(["the", "and", "of", "ka", "ki", "ke", "de", "da", "la", "sri", "shri", "shree"]);
 const words = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !SKIP.has(w));
 
+/** Wikipedia titles for gems whose name is spelled differently there. */
+const TITLES: Record<string, string> = { "shimla/annandale": "Annadale, Shimla" };
+
 type Page = { title: string; thumbnail?: { source: string } };
 const api = (q: string) =>
   fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&prop=pageimages&piprop=thumbnail&pithumbsize=640&${q}`)
@@ -29,9 +32,15 @@ function findPhoto(g: Gem): Promise<string | null> {
     const want = words(g.place.name);
     // Every word of the place's name has to be in the article title ("Beatles Ashram" never takes "The Beatles",
     // "Puducherry Museum" never takes a Puducherry temple); logos and animations are skipped
-    const match = (pages: Page[]) => pages.find((x) => { const t = words(x.title); return x.thumbnail && !/\.(svg|gif)/i.test(x.thumbnail.source) && want.every((w) => t.includes(w)); })?.thumbnail?.source ?? null;
+    // A title that names a place after a comma ("Annandale, Dumfries and Galloway") must name this city or state there
+    const here = words(`${g.city.name} ${g.city.state}`);
+    const elsewhere = (title: string) => { const after = title.split(",").slice(1).join(" "); return !!after && !words(after).some((w) => here.includes(w)); };
+    const match = (pages: Page[]) => pages.find((x) => { const t = words(x.title); return x.thumbnail && !/\.(svg|gif)/i.test(x.thumbnail.source) && !elsewhere(x.title) && want.every((w) => t.includes(w)); })?.thumbnail?.source ?? null;
     const [lat, lng] = g.place.ll;
-    p = want.length === 0
+    const known = TITLES[g.key];
+    p = known
+      ? api(`titles=${encodeURIComponent(known)}`).then((pages) => pages[0]?.thumbnail?.source ?? null)
+      : want.length === 0
       ? Promise.resolve(null)
       : api(`generator=geosearch&ggscoord=${lat}|${lng}&ggsradius=2000&ggslimit=30`)
           .then(match)
