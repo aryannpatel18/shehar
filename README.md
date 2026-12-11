@@ -38,3 +38,13 @@ Coordinates should come from OpenStreetMap (right-click → "Show address" on op
 - Time-of-day lighting (night map with lit landmarks) and seasonal events
 
 Map data © OpenStreetMap contributors. Tiles: OpenFreeMap. Terrain: Mapzen / AWS Terrain Tiles.
+
+## Food photos (optional Google Places key)
+
+Food spots show Wikimedia Commons photos of the shop or its dishes. To show real photos of every restaurant from Google Maps instead, create a Google Maps Platform API key with **Places API (New)** enabled and put it in `.env.local` (never commit it):
+
+```
+GOOGLE_MAPS_API_KEY=your-key
+```
+
+The key stays on the server (`/api/place-photos`). Restrict it to Places API (New) in Google Cloud and set a daily quota. Google bills about $7 per 1,000 photos shown after the first 1,000 free each month; searches by place name and the photo list are in free tiers.
