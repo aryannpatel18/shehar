@@ -17,7 +17,9 @@ function leadImage(title: string, width: number): Promise<string | null> {
       .catch(() => null);
     cache.set(title, p);
   }
-  return p.then((src) => (src ? src.replace(/\/(\d+)px-([^/]+)$/, `/${width}px-$2`) : null));
+  // Wikimedia only renders thumbnails at standard widths; other widths return an error page
+  const step = width <= 330 ? 330 : width <= 500 ? 500 : 960;
+  return p.then((src) => (src ? src.replace(/\/(\d+)px-([^/]+)$/, `/${step}px-$2`) : null));
 }
 
 const ICONS = {

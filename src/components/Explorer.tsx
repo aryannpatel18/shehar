@@ -67,7 +67,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [snap, setSnap] = useState<Snap>(params.get("place") || params.get("tab") === "plan" ? "half" : "peek");
   const [sheetH, setSheetH] = useState(0);
 
-  const select = useCallback((id: string) => { setSelected(id); setTab("explore"); setPlan(null); setSnap((s) => (s === "full" ? s : "half")); }, [setSnap]);
+  const select = useCallback((id: string) => { setSelected(id); setTab("explore"); setPlan(null); setSnap("half"); }, [setSnap]);
   const place = city.places.find((p) => p.id === selected);
   const dayTrips = city.places.filter((p) => p.dayTrip);
   const counts = useMemo(() => {
@@ -128,7 +128,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
           hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 540 } : { bottom: sheetH }} />
       </div>
 
-      <MapButtons mode={mode} setMode={setMode} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} />
+      {(desktop || snap !== "full") && <MapButtons mode={mode} setMode={setMode} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} bottom={sheetH} />}
 
       {desktop && dayTrips.length > 0 && (
         <div className="absolute top-4 right-[76px] z-10 flex flex-col items-end gap-2">
@@ -157,7 +157,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
             <div className="min-w-0 flex-1"><Search onPlace={onSearch} /></div>
           </div>
           <Sheet snap={snap} setSnap={setSnap} onHeight={setSheetH}
-            head={<div className="px-5">{header}<div className="mt-2.5">{tabs}</div></div>}
+            head={<div className="px-5">{header}{snap !== "peek" && !place && <div className="mt-2.5">{tabs}</div>}</div>}
             peek={
               tab === "explore" && !place ? (
                 <div className="pt-2.5">
@@ -191,13 +191,15 @@ function CityHeader({ city, compact }: { city: City; compact: boolean }) {
     <div>
       <div className="flex items-baseline justify-between gap-3">
         <motion.h1 key={city.id} initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }}
-          className={`font-display leading-none tracking-[-0.02em] ${compact ? "text-[32px]" : "text-[48px]"}`}>{city.name}</motion.h1>
+          className={`font-display leading-none tracking-[-0.02em] ${compact ? "text-[30px]" : "text-[48px]"}`}>{city.name}</motion.h1>
         <p className="eyebrow shrink-0">{city.state}</p>
       </div>
       {!compact && <p className="mt-3 text-[15px] leading-snug text-[var(--ink2)]">{city.tagline}.</p>}
-      <p className="num mt-1.5 flex flex-wrap gap-x-3 text-[13px] text-[var(--mute)]">
-        <span><Dot c={KIND.food.bg} />{food} food spots</span><span><Dot c={KIND.sight.bg} />{sights} sights</span>
-      </p>
+      {!compact && (
+        <p className="num mt-1.5 flex flex-wrap gap-x-3 text-[13px] text-[var(--mute)]">
+          <span><Dot c={KIND.food.bg} />{food} food spots</span><span><Dot c={KIND.sight.bg} />{sights} sights</span>
+        </p>
+      )}
     </div>
   );
 }
@@ -235,9 +237,9 @@ function FilterBar({ filter, setFilter, counts, budget, setBudget, sort, setSort
   );
 }
 
-function MapButtons({ mode, setMode, onRecenter, desktop }: { mode: "3d" | "2d"; setMode: (m: "3d" | "2d") => void; onRecenter: () => void; desktop: boolean }) {
+function MapButtons({ mode, setMode, onRecenter, desktop, bottom }: { mode: "3d" | "2d"; setMode: (m: "3d" | "2d") => void; onRecenter: () => void; desktop: boolean; bottom: number }) {
   return (
-    <div className={`absolute right-4 z-10 flex flex-col overflow-hidden rounded-2xl shadow-[0_12px_30px_-12px_rgba(12,58,66,.5)] ring-1 ring-black/5 ${desktop ? "top-4" : "top-[70px] right-3"}`}>
+    <div style={desktop ? undefined : { bottom: bottom + 12 }} className={`absolute z-10 flex overflow-hidden rounded-2xl shadow-[0_12px_30px_-12px_rgba(12,58,66,.5)] ring-1 ring-black/5 transition-[bottom] duration-300 ${desktop ? "top-4 right-4 flex-col" : "right-3 flex-col"}`}>
       <button className="map-btn text-[13px] font-semibold" aria-label={mode === "3d" ? "Switch to flat map" : "Switch to 3D map"} onClick={() => setMode(mode === "3d" ? "2d" : "3d")}>{mode === "3d" ? "2D" : "3D"}</button>
       <button className="map-btn" aria-label="Back to city overview" onClick={onRecenter}>
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
@@ -256,7 +258,7 @@ function Sheet({ snap, setSnap, onHeight, head, peek, children }: { snap: Snap; 
     return () => window.removeEventListener("resize", r);
   }, []);
   const full = Math.round(vh - 72);
-  const heights: Record<Snap, number> = { peek: Math.min(peek ? 340 : 190, full), half: Math.round(vh * 0.56), full };
+  const heights: Record<Snap, number> = { peek: Math.min(peek ? 262 : 150, full), half: Math.round(vh * 0.56), full };
   const y = useMotionValue(full - heights[snap]);
   useEffect(() => {
     const target = full - heights[snap];
