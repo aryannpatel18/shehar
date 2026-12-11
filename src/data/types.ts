@@ -75,6 +75,10 @@ export interface Place {
   wiki?: string;
   /** Parts of Commons file names to leave out of the gallery (other places, portraits, maps). */
   skipPhotos?: string[];
+  menu?: { name: string; price: number | null; note?: string; photo?: string }[];
+  menuSource?: { name: string; url?: string; checked: string };
+  photoFiles?: string[];
+  googlePlaceId?: string;
   description: string;
 }
 
