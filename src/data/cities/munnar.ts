@@ -5,7 +5,7 @@ export const munnar: City = {
   name: "Munnar",
   state: "Kerala",
   tagline: "Tea-carpeted hills of the Western Ghats",
-  center: [77.07, 10.1],
+  center: [77.035, 10.09],
   zoom: 13.2,
   bearing: 0,
   accent: "#3a9a5b",
