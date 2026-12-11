@@ -157,7 +157,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
             <div className="min-w-0 flex-1"><Search onPlace={onSearch} /></div>
           </div>
           <Sheet snap={snap} setSnap={setSnap} onHeight={setSheetH}
-            head={<div className="px-5">{header}{snap !== "peek" && !place && <div className="mt-2.5">{tabs}</div>}</div>}
+            head={place && tab === "explore" ? null : <div className="px-5">{header}{snap !== "peek" && <div className="mt-2.5">{tabs}</div>}</div>}
             peek={
               tab === "explore" && !place ? (
                 <div className="pt-2.5">

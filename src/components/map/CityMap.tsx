@@ -42,6 +42,8 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; p: Place }>());
   const layer = useRef<LandmarkLayer | null>(null);
   const ready = useRef(false);
+  const left = inset?.left ?? 0, bottom = inset?.bottom ?? 0;
+  const pad = useRef({ left, bottom, top: 0, right: 0 });
   const onSelectRef = useRef(onSelect);
   const modeRef = useRef(mode);
   useEffect(() => { modeRef.current = mode; }, [mode]);
@@ -120,7 +122,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
     if (!m || !p || p.dayTrip) return;
     const go = () => {
       m.stop(); // end the intro or any running camera move first
-      m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: modeRef.current === "2d" ? 0 : p.view?.pitch ?? 62, bearing: modeRef.current === "2d" ? 0 : p.view?.bearing ?? m.getBearing() + 25, duration: 1800, essential: true });
+      m.flyTo({ center: [p.ll[1], p.ll[0]], padding: pad.current, zoom: Math.max(m.getZoom(), 16), pitch: modeRef.current === "2d" ? 0 : p.view?.pitch ?? 62, bearing: modeRef.current === "2d" ? 0 : p.view?.bearing ?? m.getBearing() + 25, duration: 1800, essential: true });
     };
     // isStyleLoaded() stays false while tiles stream in, and "load" has already fired by then,
     // so track the load ourselves. Run on the next frame, after the click has left the map's handlers.
@@ -154,9 +156,14 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
   }, [hovered]);
 
   // Keep the camera centred on the part of the map no panel covers
-  const left = inset?.left ?? 0, bottom = inset?.bottom ?? 0;
   useEffect(() => {
-    map.current?.easeTo({ padding: { left, bottom, top: 0, right: 0 }, duration: 450 });
+    pad.current = { left, bottom, top: 0, right: 0 };
+    const m = map.current;
+    if (!m) return;
+    const apply = () => m.easeTo({ padding: pad.current, duration: 450 });
+    // Easing during a fly-to would cancel it: apply the new padding once the camera stops
+    if (m.isMoving()) { m.once("moveend", apply); return () => { m.off("moveend", apply); }; }
+    apply();
   }, [left, bottom]);
 
   // 2D / 3D switch
