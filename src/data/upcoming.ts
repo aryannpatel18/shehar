@@ -15,4 +15,7 @@ export const CITY_CARDS: CityCard[] = [
   { id: "goa", name: "Goa", state: "Goa", signature: "facade", landmark: "Basilica of Bom Jesus", color: "#8a4b2a", live: true },
   { id: "shimla", name: "Shimla", state: "Himachal Pradesh", signature: "facade", landmark: "Christ Church", color: "#3f5e4e", live: true },
   { id: "dharamshala", name: "Dharamshala", state: "Himachal Pradesh", signature: "temple", landmark: "Tsuglagkhang", color: "#7a3a2c", live: true },
+  { id: "kolkata", name: "Kolkata", state: "West Bengal", signature: "dome", landmark: "Victoria Memorial", color: "#6b5a2e", live: true },
+  { id: "hyderabad", name: "Hyderabad", state: "Telangana", signature: "minar", landmark: "Charminar", color: "#5a3f73", live: true },
+  { id: "rishikesh", name: "Rishikesh", state: "Uttarakhand", signature: "temple", landmark: "Tera Manzil", color: "#2c6660", live: true },
 ];
