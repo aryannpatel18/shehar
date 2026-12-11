@@ -13,7 +13,7 @@ const SKIP = new Set(["the", "and", "of", "ka", "ki", "ke", "de", "da", "la", "s
 const words = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/).filter((w) => w.length >= 3 && !SKIP.has(w));
 
 /** Wikipedia titles for gems whose name is spelled differently there. */
-const TITLES: Record<string, string> = { "shimla/annandale": "Annadale, Shimla" };
+const TITLES: Record<string, string> = { "shimla/annandale": "Annadale, Shimla", "ooty/avalanche-lake": "Avalanche Lake, Nilgiris" };
 
 type Page = { title: string; thumbnail?: { source: string } };
 const api = (q: string) =>
