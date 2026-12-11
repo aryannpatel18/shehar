@@ -297,7 +297,28 @@ const shrine: Builder = (s, c) => {
   return g;
 };
 
-const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine };
+/** Mughal garden tomb: wide arcaded plinth, a tall block with arched recesses, one high double dome and corner chhatris, no minarets (Humayun's Tomb). */
+const tomb: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), w = mat(WHITE), d = mat(shade(c, 0.78));
+  g.add(box(s, s * 0.1, s, m));
+  for (const side of [-1, 1]) for (let i = -3; i <= 3; i++) {
+    g.add(box(s * 0.07, s * 0.06, s * 0.01, d, i * s * 0.13, s * 0.02, side * s * 0.5));
+    g.add(box(s * 0.01, s * 0.06, s * 0.07, d, side * s * 0.5, s * 0.02, i * s * 0.13));
+  }
+  g.add(box(s * 0.56, s * 0.24, s * 0.56, m, 0, s * 0.1));
+  for (const side of [-1, 1]) {
+    g.add(box(s * 0.18, s * 0.17, s * 0.01, w, 0, s * 0.13, side * s * 0.28));
+    g.add(box(s * 0.01, s * 0.17, s * 0.18, w, side * s * 0.28, s * 0.13, 0));
+  }
+  g.add(cyl(s * 0.16, s * 0.1, m, 0, s * 0.34, 0, 16));
+  g.add(dome(s * 0.19, w, 0, s * 0.44, 0, 18));
+  g.add(cone(s * 0.015, s * 0.08, mat(GOLD), 0, s * 0.62));
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) g.add(chhatri(s * 0.04, m, w, x * s * 0.22, s * 0.34, z * s * 0.22));
+  return g;
+};
+
+const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine, tomb };
 
 export function buildLandmark(kind: ModelKind, size: number, color = "#d9a066"): THREE.Group {
   const g = BUILDERS[kind](size, new THREE.Color(color));

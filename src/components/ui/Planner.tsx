@@ -40,6 +40,8 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
     if (!initial || built.current) return;
     built.current = true;
     onPlan(buildPlan(city, { ...form, startWeekday: starts[form.start].wd, mustSee }));
+    // On a phone the plan sits under the form: bring it into view
+    requestAnimationFrame(() => document.getElementById("plan-result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }, [initial, city, form, starts, mustSee, onPlan]);
   const toggle = (k: Interest) => setForm((f) => ({ ...f, interests: f.interests.includes(k) ? f.interests.filter((x) => x !== k) : [...f.interests, k] }));
 
@@ -83,7 +85,7 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
       <div className="mt-4"><button className="btn-primary" onClick={go}>{plan ? "Rebuild my plan" : "Build my plan"}</button></div>
 
       {plan && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mt-5">
+        <motion.div id="plan-result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mt-5 scroll-mt-3">
           {plan.warnings.map((w) => <p key={w} className="my-2 rounded-lg bg-[var(--food)]/15 px-3 py-2 text-sm">{w}</p>)}
           <div className="flex flex-wrap gap-2">
             {plan.days.map((_, i) => <button key={i} className="chip" aria-pressed={i === day} onClick={() => { onDay(i); document.getElementById(`plan-day-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Day {i + 1}</button>)}

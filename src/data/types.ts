@@ -14,7 +14,8 @@ export type ModelKind =
   | "tank"
   | "minar"
   | "lotus"
-  | "shrine";
+  | "shrine"
+  | "tomb";
 
 export type Interest = "heritage" | "food" | "museums" | "nature" | "spiritual";
 
@@ -34,6 +35,8 @@ export interface Landmark3D {
 export interface Place {
   id: string;
   kind: "food" | "sight";
+  /** What the place is, shown on its card ("Mausoleum", "Beach"). Defaults to a label from the model kind. */
+  label?: string;
   /** For food: a street stall or snack shop (default), or a sit-down cafe. */
   style?: "street" | "cafe";
   name: string;

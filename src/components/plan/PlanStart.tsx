@@ -2,7 +2,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { LandmarkShape } from "@/components/home/Landmarks";
 import type { Interest } from "@/data/types";
 import type { CityCard } from "@/data/upcoming";
@@ -19,11 +19,15 @@ export default function PlanStart({ cities }: { cities: (CityCard & { sights: nu
   const [interests, setInterests] = useState<Interest[]>(["heritage", "food"]);
   const [pace, setPace] = useState<"relaxed" | "packed">("relaxed");
   const [budget, setBudget] = useState<(typeof BUDGETS)[number][0]>("mid");
+  const [start, setStart] = useState(0);
+  // Dates come from the visitor's clock, so they render only in the browser
+  const today = useSyncExternalStore(noop, () => new Date().toDateString(), () => null);
+  const dates = today ? Array.from({ length: 14 }, (_, i) => { const d = new Date(today); d.setDate(d.getDate() + i); return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }); }) : [];
   const chosen = cities.find((c) => c.id === city);
 
   const go = () => {
     if (!city) return;
-    const q = new URLSearchParams({ tab: "plan", days: String(days), i: interests.join(","), pace, budget, start: "0" });
+    const q = new URLSearchParams({ tab: "plan", days: String(days), i: interests.join(","), pace, budget, start: String(start) });
     router.push(`/${city}?${q}`);
   };
 
@@ -51,6 +55,9 @@ export default function PlanStart({ cities }: { cities: (CityCard & { sights: nu
 
       <Step n={2} title="How long, and what do you love?">
         <div className="flex flex-wrap items-center gap-3">
+          <select aria-label="Starting on" className="field !mb-0 !w-auto" value={start} onChange={(e) => setStart(+e.target.value)}>
+            {dates.length ? dates.map((d, i) => <option key={d} value={i}>{i === 0 ? `Today, ${d}` : i === 1 ? `Tomorrow, ${d}` : d}</option>) : <option value={0}>Today</option>}
+          </select>
           <span className="inline-flex items-center gap-1 rounded-full border border-[var(--line)] bg-white px-1">
             <button aria-label="Fewer days" className="h-11 w-11 text-2xl font-bold" onClick={() => setDays((d) => Math.max(1, d - 1))}>−</button>
             <b className="min-w-[5em] text-center">{days} day{days > 1 ? "s" : ""}</b>
@@ -85,6 +92,8 @@ export default function PlanStart({ cities }: { cities: (CityCard & { sights: nu
     </div>
   );
 }
+
+const noop = () => () => {};
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (

@@ -16,7 +16,7 @@ export interface PlanInput {
 const FOOD_CAP = { low: 150, mid: 450, high: Infinity } as const;
 
 export interface Stop { place: Place; start: number; minutes: number; travel: number }
-export interface PlanDay { weekday: number; stops: Stop[]; note?: string }
+export interface PlanDay { weekday: number; stops: Stop[]; note?: string; /** Position in the trip, from 0. */ index?: number }
 export interface Plan { days: PlanDay[]; cost: number; hasUnknownCost: boolean; warnings: string[] }
 
 export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -84,10 +84,17 @@ export function buildPlan(city: City, input: PlanInput): Plan {
   const trip = pool.find((p) => p.dayTrip);
   pool = pool.filter((p) => !p.dayTrip);
   const useTrip = !!trip && input.days >= 2 && (interests.includes("heritage") || input.mustSee === trip.id);
-  const cityDays = input.days - (useTrip ? 1 : 0);
+  const wd = (d: number) => (input.startWeekday + d) % 7;
+  // The day trip goes last, unless that leaves a must-see closed on every city day (the Taj on a Friday)
+  let tripDay = -1;
+  if (useTrip && trip) {
+    const all = Array.from({ length: input.days }, (_, d) => d);
+    const stars = pool.filter((p) => (p.priority ?? 0) >= 5);
+    tripDay = [...all].reverse().find((t) => !trip.closed.includes(wd(t)) && stars.every((p) => all.some((d) => d !== t && !p.closed.includes(wd(d))))) ?? input.days - 1;
+  }
 
   // One loop per city day
-  const groups = Array.from({ length: cityDays }, (_, d) => ({ weekday: (input.startWeekday + d) % 7, route: [] as Place[] }));
+  const groups = Array.from({ length: input.days }, (_, d) => d).filter((d) => d !== tripDay).map((d) => ({ index: d, weekday: wd(d), route: [] as Place[] }));
   const placed = new Set<Place>();
   const put = (g: (typeof groups)[number], p: Place) => {
     const { at } = bestInsert(hub, g.route, p);
@@ -185,7 +192,8 @@ export function buildPlan(city: City, input: PlanInput): Plan {
         t = Math.ceil((t + travel) / 5) * 5;
         const { opens: listed, closes } = openingHours(p);
         // Sunset places wait for the late afternoon unless their hours say otherwise
-        const opens = listed ?? (p.kind === "sight" && p.evening ? 16 * 60 + 30 : undefined);
+        const late4 = 16 * 60 + 30;
+        const opens = p.kind === "sight" && p.evening && (closes == null || late4 + minutes <= closes) ? Math.max(listed ?? 0, late4) : listed;
         if (opens != null && t < opens) t = opens;
         if (closes != null && t + minutes > closes && !late) late = p;
         stops.push({ place: p, start: t, minutes, travel });
@@ -199,12 +207,20 @@ export function buildPlan(city: City, input: PlanInput): Plan {
         // Lunch from 12:30, at the first gap where a lunch place is roughly on the way
         if (!lunch && t >= 12 * 60 + 30) {
           // If the next stop would run past 2 pm, take the nearest lunch place even if it's off the way
-          const l = nearFood("l", pos, s.ll, t, { maxKm: t + travelMinutes(pos, s.ll) + s.minutes > 14 * 60 ? 8 : 3 });
+          const maxKm = t + travelMinutes(pos, s.ll) + s.minutes > 14 * 60 ? 8 : 3;
+          // A proper lunch place if there is one, else a filling snack stop
+          const l = nearFood("l", pos, s.ll, t, { maxKm }) ?? nearFood("s", pos, s.ll, t, { maxKm });
           if (l) { add(l, Math.max(l.minutes, 40)); lunch = true; }
         }
         add(s, s.minutes);
       }
-      if (!lunch && t < 16 * 60) { const l = nearFood("l", pos, pos, t); if (l) add(l, Math.max(l.minutes, 40)); }
+      if (!lunch && t < 16 * 60) {
+        const l = nearFood("l", pos, pos, t, { maxKm: 8 }) ?? nearFood("s", pos, pos, t, { maxKm: 8 });
+        if (l) { add(l, Math.max(l.minutes, 40)); lunch = true; }
+      }
+      // Where we know no food near the route, say where to eat instead of leaving a silent gap
+      const noon = stops.filter((x) => x.place.kind === "sight").find((x) => x.start + x.minutes >= 12 * 60);
+      const note = !lunch && noon ? `Lunch: we don't list a place near this part of the route yet. Eat near ${noon.place.name}.` : undefined;
       const snack = nearFood("s", pos, pos, t);
       if (snack) add(snack, snack.minutes);
       // Food lovers end the day at an evening street-food spot, even if that means a free hour or two first
@@ -214,31 +230,33 @@ export function buildPlan(city: City, input: PlanInput): Plan {
           ?? nearFood("s", pos, pos, night, { wait: 0 });
         if (x) { t = Math.max(t, night - travelMinutes(pos, x.ll)); add(x, x.minutes); }
       }
-      return { stops, late: late as Place | null };
+      return { stops, late: late as Place | null, note };
     };
     // If a place would still be running at closing time, try the loop the other way round,
     // then move the late place earlier one stop at a time
     const evening = (list: Place[]) => [...list].sort((a, b) => Number(!!a.evening) - Number(!!b.evening));
-    let { stops, late } = schedule();
+    let { stops, late, note } = schedule();
     if (late) {
       const before = chosen;
       chosen = evening([...g.route].reverse());
       const other = schedule();
-      if (!other.late) ({ stops, late } = other); else chosen = before;
+      if (!other.late) ({ stops, late, note } = other); else chosen = before;
     }
     for (let i = 0; late && i < 20; i++) {
       const at = chosen.indexOf(late);
       if (at <= 0) break;
       chosen = [...chosen.slice(0, at - 1), chosen[at], chosen[at - 1], ...chosen.slice(at + 1)];
-      ({ stops, late } = schedule());
+      ({ stops, late, note } = schedule());
     }
-    if (late) ({ stops, late } = schedule());
     if (late) warnings.add(`${(late as Place).name} closes before you'd finish there. Go earlier or shorten the visit.`);
-    days.push({ weekday: g.weekday, stops });
+    days.push({ weekday: g.weekday, stops, note, index: g.index });
   }
   if (useTrip && trip) {
-    const weekday = (input.startWeekday + days.length) % 7;
-    days.push({ weekday, stops: [{ place: trip, start: 8 * 60, minutes: trip.minutes, travel: 0 }], note: "Full-day trip out of the city. Leave early and carry water." });
+    // A sunset event (the Wagah ceremony) leaves after lunch; anything else is a full day
+    const stops = [{ place: trip, start: trip.evening ? 14 * 60 + 30 : 8 * 60, minutes: trip.minutes, travel: 0 }];
+    const note = trip.evening ? "Leave the city around 2:30 pm; the ceremony is at sunset. Keep the morning free or use it in town." : "Full-day trip out of the city. Leave early and carry water.";
+    days.push({ weekday: wd(tripDay), stops, note, index: tripDay });
+    days.sort((a, b) => (a.index ?? 0) - (b.index ?? 0));
   }
   if (days.length < input.days) warnings.add(`${city.name} has ${days.length === 1 ? "one day" : `${days.length} days`} of these places. Add another interest to fill the rest, or keep the spare day free.`);
 
