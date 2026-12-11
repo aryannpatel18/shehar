@@ -32,7 +32,8 @@ const ICONS = {
 /** Commons file name to a sized image URL (Special:FilePath redirects to the thumbnail). */
 const commons = (file: string, width: number) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replace(/^File:/, ""))}?width=${width}`;
 
-export default function Thumb({ place, width = 480, className = "" }: { place: Place; width?: number; className?: string }) {
+export default function Thumb({ place, width = 480, className = "", showDish = true }: { place: Place; width?: number; className?: string; showDish?: boolean }) {
+  const dish = place.menu?.[0]?.name;
   const own = place.photoFiles?.[0] ?? place.menu?.find((m) => m.photo)?.photo;
   const [wikiSrc, setWikiSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
@@ -49,9 +50,13 @@ export default function Thumb({ place, width = 480, className = "" }: { place: P
   return (
     <div className={`relative overflow-hidden ${className}`} style={{ background: `radial-gradient(120% 90% at 80% 0%, ${k.bg}, ${k.deep})` }}>
       {(!src || failed) && (
-        <svg viewBox="0 0 24 24" aria-hidden className="absolute top-1/2 left-1/2 h-[38%] w-[38%] -translate-x-1/2 -translate-y-1/2 text-white/85" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-          {ICONS[g]}
-        </svg>
+        <>
+          <svg aria-hidden className="absolute inset-0 h-full w-full opacity-[.12]"><defs><pattern id={`dots-${g}`} width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" /></pattern></defs><rect width="100%" height="100%" fill={`url(#dots-${g})`} /></svg>
+          <svg viewBox="0 0 24 24" aria-hidden className={`absolute text-white/90 ${dish && showDish ? "top-[18%] right-[10%] h-[34%] w-[34%]" : "top-1/2 left-1/2 h-[38%] w-[38%] -translate-x-1/2 -translate-y-1/2"}`} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            {ICONS[g]}
+          </svg>
+          {dish && showDish && <span className="font-display absolute bottom-[11%] left-[7%] line-clamp-2 max-w-[52%] text-[22px] leading-[1.02] text-white drop-shadow-[0_1px_2px_rgba(0,0,0,.25)]">{dish}</span>}
+        </>
       )}
       {src && !failed && (
         // eslint-disable-next-line @next/next/no-img-element -- remote Commons / partner thumbnails, already sized

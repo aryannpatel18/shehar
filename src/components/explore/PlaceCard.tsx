@@ -22,8 +22,8 @@ export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid",
   if (variant === "row") {
     return (
       <button onClick={() => onOpen(p.id)}
-        className={`group flex h-full w-full gap-3 rounded-[18px] bg-[var(--card)] p-2 text-left ring-1 transition-shadow ${selected ? "ring-2 ring-[var(--ink)]" : "ring-[var(--line)]"}`}>
-        <Thumb place={p} width={240} className="h-[96px] w-[96px] shrink-0 rounded-[13px]" />
+        style={{ background: k.tint }} className={`group flex h-full w-full gap-3 rounded-[20px] p-2 text-left ring-1 transition-shadow ${selected ? "ring-2 ring-[var(--ink)]" : "ring-[var(--line)]"}`}>
+        <Thumb place={p} width={240} showDish={false} className="h-[96px] w-[96px] shrink-0 rounded-[14px]" />
         <span className="flex min-w-0 flex-1 flex-col py-1 pr-1">
           <span className="flex items-center gap-1.5 text-[11.5px] font-semibold" style={{ color: k.text }}>{label}{top && <span className="text-[var(--ink)]">· ★ Top pick</span>}</span>
           <span className="mt-0.5 line-clamp-2 text-[15px] leading-snug font-semibold text-[var(--ink)]">{p.name}</span>
@@ -45,7 +45,7 @@ export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid",
       onPointerLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(p.id)}
       onBlur={() => onHover?.(null)}
-      className={`group flex w-full flex-col overflow-hidden rounded-[18px] bg-[var(--card)] text-left ring-1 transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-18px_rgba(12,58,66,.45)] ${selected ? "ring-2 ring-[var(--ink)]" : "ring-[var(--line)]"}`}
+      style={{ background: k.tint }} className={`group flex w-full flex-col overflow-hidden rounded-[22px] text-left ring-1 transition-[box-shadow,transform] duration-300 ease-[cubic-bezier(.2,.8,.2,1)] hover:-translate-y-0.5 hover:shadow-[0_16px_32px_-18px_rgba(12,58,66,.45)] ${selected ? "ring-2 ring-[var(--ink)]" : "ring-[var(--line)]"}`}
     >
       <div className="relative">
         <Thumb place={p} className="aspect-[4/3]" />

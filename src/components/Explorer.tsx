@@ -4,13 +4,15 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useMotionValueEvent } from "framer-motion";
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CITIES, getCity } from "@/data";
 import type { City, Interest, Place } from "@/data/types";
 import type { Plan } from "@/lib/planner";
 import Dropdown from "./explore/Dropdown";
 import PlaceCard from "./explore/PlaceCard";
 import { groupOf, KIND, type Group } from "./explore/kinds";
+import { LandmarkShape } from "./home/Landmarks";
+import { CITY_CARDS } from "@/data/upcoming";
 import PlaceDetail from "./ui/PlaceDetail";
 import Planner, { type PlanForm } from "./ui/Planner";
 import Search from "./ui/Search";
@@ -66,6 +68,13 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [recenter, setRecenter] = useState(0);
   const [snap, setSnap] = useState<Snap>(params.get("place") || params.get("tab") === "plan" ? "half" : "peek");
   const [sheetH, setSheetH] = useState(0);
+  const panel = useRef<HTMLElement>(null);
+  const tabBar = useRef<HTMLDivElement>(null);
+  // Opening a place or switching tabs: bring the panel back to the top of its content
+  useEffect(() => {
+    const a = panel.current, t = tabBar.current;
+    if (a && t && a.scrollTop > t.offsetTop) a.scrollTo({ top: t.offsetTop, behavior: "smooth" });
+  }, [selected, tab]);
 
   const select = useCallback((id: string) => { setSelected(id); setTab("explore"); setPlan(null); setSnap("half"); }, [setSnap]);
   const place = city.places.find((p) => p.id === selected);
@@ -93,6 +102,15 @@ export default function Explorer({ cityId }: { cityId: string }) {
         <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           {filters}
           {!list.length && <p className="py-10 text-center text-[var(--mute)]">Nothing here at this budget yet. Try a wider one.</p>}
+          {filter === "all" && budget === "any" && sort === "top" ? (
+            <div className="-mx-6 mt-2 md:-mx-6">
+              {([["top", "Top picks"], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"]] as const).map(([k, title]) => {
+                const items = k === "top" ? list.filter((p) => (p.priority ?? 0) >= 5) : list.filter((p) => groupOf(p) === k);
+                if (!items.length) return null;
+                return <CardRow key={k} title={title} count={items.length} items={items} onOpen={select} onHover={desktop ? setHovered : undefined} onAll={k === "top" ? undefined : () => setFilter(k)} wide={desktop} />;
+              })}
+            </div>
+          ) : (
           <div className={`mt-3 grid gap-3 ${desktop ? "grid-cols-2 gap-4" : "grid-cols-1"}`}>
             {list.map((p, i) => (
               <motion.div key={p.id} layout="position" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 10) * 0.025, duration: 0.35 }}>
@@ -100,6 +118,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
               </motion.div>
             ))}
           </div>
+          )}
           <p className="mt-6 text-[12.5px] leading-relaxed text-[var(--mute)]">Prices change. Places marked as verified name the travel or food site the price came from; check before you go.</p>
         </motion.div>
       )}
@@ -125,7 +144,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
     <div className="relative h-dvh overflow-hidden bg-[var(--paper2)]">
       <div className="absolute inset-0">
         <CityMap city={city} selected={selected} visible={visible} plan={tab === "plan" ? plan : null} planDay={day} onSelect={select}
-          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 540 } : { bottom: sheetH }} />
+          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 560 } : { bottom: sheetH }} />
       </div>
 
       {(desktop || snap !== "full") && <MapButtons mode={mode} setMode={setMode} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} bottom={sheetH} />}
@@ -141,14 +160,16 @@ export default function Explorer({ cityId }: { cityId: string }) {
       )}
 
       {desktop ? (
-        <aside className="absolute top-4 bottom-4 left-4 z-20 flex w-[clamp(420px,36vw,520px)] flex-col overflow-hidden rounded-[28px] bg-[var(--paper)] shadow-[0_30px_80px_-30px_rgba(12,58,66,.55)] ring-1 ring-black/5">
-          <div className="flex items-center gap-3 px-5 pt-5">
-            <Link href="/" className="font-display grid h-[46px] shrink-0 place-items-center rounded-full bg-[var(--night)] px-5 text-[22px] leading-none text-white">Shehar</Link>
-            <div className="min-w-0 flex-1"><Search onPlace={onSearch} /></div>
-          </div>
-          <div className="px-6 pt-6">{header}</div>
-          <div className="px-6 pt-4 pb-3">{tabs}</div>
-          <div className="panel-scroll min-h-0 flex-1 overflow-auto px-6 pt-1 pb-8">{body}</div>
+        <aside ref={panel} className="panel-scroll absolute top-4 bottom-4 left-4 z-20 w-[clamp(440px,38vw,560px)] overflow-x-hidden overflow-y-auto rounded-[30px] bg-[var(--paper)] shadow-[0_30px_80px_-30px_rgba(12,58,66,.55)] ring-1 ring-black/5">
+          <CityBanner city={city}>
+            <div className="flex items-center gap-3 px-5 pt-5">
+              <Link href="/" className="font-display grid h-[46px] shrink-0 place-items-center rounded-full bg-[var(--night)] px-5 text-[22px] leading-none text-white shadow-[0_8px_20px_-10px_rgba(0,0,0,.5)]">Shehar</Link>
+              <div className="min-w-0 flex-1"><Search onPlace={onSearch} /></div>
+            </div>
+          </CityBanner>
+          <div className="px-6 pt-5">{header}</div>
+          <div ref={tabBar} className="sticky top-0 z-20 bg-[var(--paper)]/95 px-6 pt-4 pb-3 backdrop-blur">{tabs}</div>
+          <div className="px-6 pt-1 pb-8">{body}</div>
         </aside>
       ) : (
         <>
@@ -174,7 +195,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
                 </div>
               ) : null
             }>
-            <div className="px-5 pt-3 pb-10">
+            <div className="px-6 pt-3 pb-10">
               {body}
               <p className="mt-4 text-[11.5px] text-[var(--mute)]">Map data © OpenStreetMap contributors · Tiles by OpenFreeMap</p>
             </div>
@@ -182,6 +203,45 @@ export default function Explorer({ cityId }: { cityId: string }) {
         </>
       )}
     </div>
+  );
+}
+
+/** Coloured strip at the top of the panel: the city's colour with its landmark and a skyline behind. */
+function CityBanner({ city, children }: { city: City; children: React.ReactNode }) {
+  const card = CITY_CARDS.find((c) => c.id === city.id);
+  const color = card?.color ?? "#0f6e78";
+  return (
+    <div className="relative h-[176px] shrink-0 overflow-hidden" style={{ background: `linear-gradient(160deg, ${color}, color-mix(in srgb, ${color} 70%, #000))` }}>
+      <div className="absolute inset-0 bg-[radial-gradient(80%_90%_at_85%_10%,rgba(255,255,255,.4),transparent_60%)]" />
+      <div className="absolute right-[18%] bottom-[34%] h-16 w-16 rounded-full bg-[radial-gradient(circle_at_40%_35%,#fff6d8,#ffd166_60%,#f6a73b)] opacity-90" />
+      <svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden className="absolute inset-x-0 bottom-0 h-[62%] w-full">
+        {(["dome", "fort", "temple", "minar", "palace", "gate"] as const).map((k, i) => (
+          <svg key={k} x={i * 100 - 10} y={40} width={110} height={80} viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet"><LandmarkShape kind={k} fill="rgba(255,255,255,.22)" shade="rgba(255,255,255,.14)" detail="rgba(0,0,0,.05)" /></svg>
+        ))}
+        {card && <svg x={360} y={-6} width={200} height={126} viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet"><LandmarkShape kind={card.signature} fill="rgba(255,255,255,.95)" shade="rgba(255,255,255,.62)" detail="rgba(0,0,0,.12)" /></svg>}
+        <rect x="0" y="114" width="600" height="6" fill="rgba(0,0,0,.12)" />
+      </svg>
+      <div className="relative">{children}</div>
+    </div>
+  );
+}
+
+/** A titled, swipeable row of place cards. */
+function CardRow({ title, count, items, onOpen, onHover, onAll, wide }: { title: string; count: number; items: Place[]; onOpen: (id: string) => void; onHover?: (id: string | null) => void; onAll?: () => void; wide: boolean }) {
+  return (
+    <section className="mt-5 first:mt-2" aria-label={title}>
+      <div className="flex items-baseline justify-between px-6">
+        <h2 className="font-display text-[26px] leading-none">{title} <span className="num font-sans text-[13px] text-[var(--mute)]">{count}</span></h2>
+        {onAll && <button onClick={onAll} className="text-[13.5px] font-medium text-[var(--accent)] hover:underline">See all</button>}
+      </div>
+      <div className="no-scrollbar mt-3 flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-px-6 px-6 pb-3">
+        {items.map((p) => (
+          <div key={p.id} className={`shrink-0 snap-start ${wide ? "w-[236px]" : "w-[68vw] max-w-[280px]"}`}>
+            <PlaceCard place={p} onOpen={onOpen} onHover={onHover} />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
