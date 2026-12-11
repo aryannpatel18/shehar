@@ -65,7 +65,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
           <div className="absolute top-20 right-4 z-10 flex flex-col gap-2">
             {dayTrips.map((p) => (
               <button key={p.id} onClick={() => select(p.id)} className="flex min-h-11 items-center gap-2.5 rounded-full bg-[var(--card)] py-1.5 pr-4 pl-1.5 text-[14px] font-medium shadow-[0_10px_30px_-12px_rgba(27,25,21,.4)] ring-1 ring-[var(--line)] transition-colors hover:ring-[var(--ink2)]">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--sight)] text-[var(--brass-lt)]">↗</span>{p.name}<small className="text-[12.5px] text-[var(--mute)]">{p.dayTrip!.label}</small>
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-[var(--sight)] text-[#3a2600]">↗</span>{p.name}<small className="text-[12.5px] text-[var(--mute)]">{p.dayTrip!.label}</small>
               </button>
             ))}
           </div>
