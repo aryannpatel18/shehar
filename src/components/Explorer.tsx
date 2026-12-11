@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, animate, motion, useDragControls, useMotionValue, useMotionValueEvent } from "framer-motion";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { CITIES, getCity } from "@/data";
 import type { City, Interest, Place } from "@/data/types";
 import type { Plan } from "@/lib/planner";
@@ -16,6 +16,10 @@ import { CITY_CARDS } from "@/data/upcoming";
 import PlaceDetail from "./ui/PlaceDetail";
 import Planner, { type PlanForm } from "./ui/Planner";
 import Search from "./ui/Search";
+import { getGuide } from "@/data/guides";
+import { resolveTrail, TRAIL_STYLE } from "@/lib/trails";
+import { TrailDetail, TrailList } from "./guide/Trails";
+import { DishDetail, DishRow } from "./guide/Dishes";
 
 // Start downloading the map code as soon as this module loads, in parallel with hydration
 const loadMap = () => import("./map/CityMap");
@@ -25,6 +29,9 @@ const CityMap = dynamic(loadMap, { ssr: false, loading: () => <div className="gr
 type Filter = "all" | Group;
 type Budget = "any" | "free" | "100" | "300" | "treat";
 type Sort = "top" | "cheap" | "dear" | "az";
+type Tab = "explore" | "trails" | "plan";
+const TAB_LABEL: Record<Tab, string> = { explore: "Explore", trails: "Trails", plan: "Plan a trip" };
+const readTab = (t: string | null): Tab => (t === "plan" || t === "trails" ? t : "explore");
 
 const FILTERS: [Filter, string][] = [["all", "All"], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"]];
 const BUDGETS: [Budget, string][] = [["any", "Any budget"], ["free", "Free"], ["100", "Up to ₹100"], ["300", "Up to ₹300"], ["treat", "Over ₹300"]];
@@ -50,6 +57,7 @@ type Snap = "peek" | "half" | "full";
 
 export default function Explorer({ cityId }: { cityId: string }) {
   const city = getCity(cityId)!;
+  const guide = getGuide(cityId);
   const router = useRouter();
   const params = useSearchParams();
   const desktop = useDesktop();
@@ -58,7 +66,17 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [budget, setBudget] = useState<Budget>("any");
   const [sort, setSort] = useState<Sort>("top");
-  const [tab, setTab] = useState<"explore" | "plan">(params.get("tab") === "plan" ? "plan" : "explore");
+  const [tab, setTab] = useState<Tab>(readTab(params.get("tab")));
+  const [dish, setDish] = useState<string | null>(null);
+  const [trailId, setTrailId] = useState<string | null>(params.get("trail"));
+  const [night, setNight] = useState(false);
+  // The night-map note shows for a few seconds after switching
+  const [nightTip, setNightTip] = useState(false);
+  useEffect(() => {
+    if (!night) return;
+    const show = setTimeout(() => setNightTip(true), 0), hide = setTimeout(() => setNightTip(false), 6000);
+    return () => { clearTimeout(show); clearTimeout(hide); setNightTip(false); };
+  }, [night]);
   // Settings handed over from the /plan page
   const [initial] = useState(() => readPlanParams(params));
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -74,9 +92,19 @@ export default function Explorer({ cityId }: { cityId: string }) {
   useEffect(() => {
     const a = panel.current, t = tabBar.current;
     if (a && t && a.scrollTop > t.offsetTop) a.scrollTo({ top: t.offsetTop, behavior: "smooth" });
-  }, [selected, tab]);
+  }, [selected, tab, dish, trailId]);
 
-  const select = useCallback((id: string) => { setSelected(id); setTab("explore"); setPlan(null); setSnap("half"); }, [setSnap]);
+  // Opening a place keeps you on the Trails tab when you came from a trail
+  const select = (id: string) => { setSelected(id); setTab((t) => (t === "plan" ? "explore" : t)); setPlan(null); setSnap("half"); };
+  const trail = guide?.trails.find((t) => t.id === trailId);
+  const trailRoute = useMemo(() => {
+    const t = guide?.trails.find((x) => x.id === trailId);
+    if (!t || tab !== "trails") return null;
+    const k = TRAIL_STYLE[t.kind];
+    return { stops: resolveTrail(getCity(cityId)!, t).stops, from: k.from, to: k.to };
+  }, [guide, trailId, tab, cityId]);
+  const dishIndex = guide?.dishes.findIndex((d) => d.id === dish) ?? -1;
+  const openDish = dishIndex >= 0 && tab === "explore" ? guide!.dishes[dishIndex] : null;
   const place = city.places.find((p) => p.id === selected);
   const dayTrips = city.places.filter((p) => p.dayTrip);
   const counts = useMemo(() => {
@@ -85,7 +113,11 @@ export default function Explorer({ cityId }: { cityId: string }) {
     return c;
   }, [cityId, budget]);
   const list = useMemo(() => getCity(cityId)!.places.filter((p) => (filter === "all" || groupOf(p) === filter) && fits(p, budget)).sort(SORTERS[sort]), [cityId, filter, budget, sort]);
-  const visible = useMemo(() => (filter === "all" && budget === "any" ? null : new Set(list.map((p) => p.id))), [list, filter, budget]);
+  const visible = useMemo(() => {
+    const d = guide?.dishes.find((x) => x.id === dish);
+    if (d && tab === "explore") return new Set(d.places);
+    return filter === "all" && budget === "any" ? null : new Set(list.map((p) => p.id));
+  }, [list, filter, budget, dish, guide, tab]);
 
   const filters = (
     <FilterBar filter={filter} setFilter={setFilter} counts={counts} budget={budget} setBudget={setBudget} sort={sort} setSort={setSort} shown={list.length} />
@@ -98,13 +130,24 @@ export default function Explorer({ cityId }: { cityId: string }) {
         </motion.div>
       ) : place ? (
         <PlaceDetail key={place.id} city={city} place={place} onBack={() => setSelected(null)} onPlan={() => { setMustSee(place.id); setTab("plan"); setSnap("full"); }} />
+      ) : tab === "trails" && guide ? (
+        trail ? (
+          <TrailDetail key={trail.id} city={city} trail={trail} onBack={() => setTrailId(null)} onPlace={select} />
+        ) : (
+          <motion.div key="trails" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <TrailList city={city} trails={guide.trails} onOpen={(id) => { setTrailId(id); setSnap("half"); }} />
+          </motion.div>
+        )
+      ) : openDish ? (
+        <DishDetail key={openDish.id} city={city} dish={openDish} index={dishIndex} onBack={() => setDish(null)} onPlace={select} />
       ) : (
         <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           {filters}
           {!list.length && <p className="py-10 text-center text-[var(--mute)]">Nothing here at this budget yet. Try a wider one.</p>}
           {filter === "all" && budget === "any" && sort === "top" ? (
             <div className="-mx-6 mt-2 md:-mx-6">
-              {([["top", "Top picks"], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"]] as const).map(([k, title]) => {
+              {([["top", "Top picks"], ["dish", ""], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"]] as const).map(([k, title]) => {
+                if (k === "dish") return guide?.dishes.length ? <DishRow key="dish" dishes={guide.dishes} onOpen={(id) => { setDish(id); setSnap("half"); }} wide={desktop} /> : null;
                 const items = k === "top" ? list.filter((p) => (p.priority ?? 0) >= 5) : list.filter((p) => groupOf(p) === k);
                 if (!items.length) return null;
                 return <CardRow key={k} title={title} count={items.length} items={items} onOpen={select} onHover={desktop ? setHovered : undefined} onAll={k === "top" ? undefined : () => setFilter(k)} wide={desktop} />;
@@ -127,11 +170,11 @@ export default function Explorer({ cityId }: { cityId: string }) {
 
   const tabs = (
     <div role="tablist" className="flex rounded-full bg-[var(--paper2)] p-1">
-      {(["explore", "plan"] as const).map((t) => (
-        <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); if (!desktop && t === "plan") setSnap("full"); }}
+      {(guide?.trails.length ? (["explore", "trails", "plan"] as const) : (["explore", "plan"] as const)).map((t) => (
+        <button key={t} role="tab" aria-selected={tab === t} onClick={() => { setTab(t); setSelected(null); if (t !== "trails") setTrailId(null); if (!desktop && t !== "explore") setSnap(t === "plan" ? "full" : "half"); }}
           className={`relative min-h-9 flex-1 rounded-full px-4 text-[14px] font-medium transition-colors ${tab === t ? "text-[var(--ink)]" : "text-[var(--mute)] hover:text-[var(--ink2)]"}`}>
           {tab === t && <motion.span layoutId="tab-pill" className="absolute inset-0 rounded-full bg-[var(--card)] shadow-sm" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-          <span className="relative">{t === "explore" ? "Explore" : "Plan a trip"}</span>
+          <span className="relative">{TAB_LABEL[t]}</span>
         </button>
       ))}
     </div>
@@ -144,10 +187,20 @@ export default function Explorer({ cityId }: { cityId: string }) {
     <div className="relative h-dvh overflow-hidden bg-[var(--paper2)]">
       <div className="absolute inset-0">
         <CityMap city={city} selected={selected} visible={visible} plan={tab === "plan" ? plan : null} planDay={day} onSelect={select}
-          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 560 } : { bottom: sheetH }} />
+          hovered={hovered} mode={mode} recenter={recenter} inset={desktop ? { left: 560 } : { bottom: sheetH }}
+          trail={trailRoute} focus={openDish && !selected ? openDish.places : null} night={night} nightGuide={guide?.night} />
       </div>
 
-      {(desktop || snap !== "full") && <MapButtons mode={mode} setMode={setMode} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} />}
+      {(desktop || snap !== "full") && <MapButtons mode={mode} setMode={setMode} night={night} setNight={setNight} onRecenter={() => { setSelected(null); setRecenter((n) => n + 1); }} desktop={desktop} />}
+      <AnimatePresence>
+        {night && nightTip && (desktop || snap !== "full") && (
+          <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }}
+            className={`pointer-events-none absolute z-10 max-w-[300px] rounded-2xl bg-[#101a33]/90 px-4 py-3 text-[13px] leading-snug text-white shadow-[0_12px_30px_-12px_rgba(0,0,0,.6)] ring-1 ring-white/10 backdrop-blur ${desktop ? "bottom-6 left-[calc(clamp(440px,38vw,560px)+32px)]" : "top-[70px] left-3 max-w-[calc(100vw-90px)]"}`}>
+            <p className="font-semibold text-[#ffd27a]">Night map</p>
+            <p className="mt-0.5 text-white/85">Glowing pins are monuments lit up after dark and food spots that stay open late.</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {desktop && dayTrips.length > 0 && (
         <div className="absolute top-4 right-[76px] z-10 flex flex-col items-end gap-2">
@@ -186,6 +239,8 @@ export default function Explorer({ cityId }: { cityId: string }) {
                     {FILTERS.map(([k, l]) => (
                       <button key={k} className="chip chip-sm shrink-0" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l} <span className="num opacity-60">{counts[k]}</span></button>
                     ))}
+                    {guide?.trails.length ? <button className="chip chip-sm shrink-0 !border-transparent !bg-[var(--accent)] !text-white" onClick={() => { setTab("trails"); setSnap("half"); }}>Trails <span className="num opacity-80">{guide.trails.length}</span></button> : null}
+                    {guide?.dishes.length ? <button className="chip chip-sm shrink-0" onClick={() => { setFilter("all"); setBudget("any"); setSort("top"); setSnap("full"); }}>Dishes <span className="num opacity-60">{guide.dishes.length}</span></button> : null}
                   </div>
                   <div className="no-scrollbar mt-2.5 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-4">
                     {list.map((p) => (
@@ -297,10 +352,17 @@ function FilterBar({ filter, setFilter, counts, budget, setBudget, sort, setSort
   );
 }
 
-function MapButtons({ mode, setMode, onRecenter, desktop }: { mode: "3d" | "2d"; setMode: (m: "3d" | "2d") => void; onRecenter: () => void; desktop: boolean }) {
+function MapButtons({ mode, setMode, night, setNight, onRecenter, desktop }: { mode: "3d" | "2d"; setMode: (m: "3d" | "2d") => void; night: boolean; setNight: (n: boolean) => void; onRecenter: () => void; desktop: boolean }) {
   return (
     <div className={`absolute z-10 flex flex-col overflow-hidden rounded-2xl shadow-[0_12px_30px_-12px_rgba(12,58,66,.5)] ring-1 ring-black/5 ${desktop ? "top-4 right-4" : "top-[70px] right-3"}`}>
       <button className="map-btn text-[13px] font-semibold" aria-label={mode === "3d" ? "Switch to flat map" : "Switch to 3D map"} onClick={() => setMode(mode === "3d" ? "2d" : "3d")}>{mode === "3d" ? "2D" : "3D"}</button>
+      <button className={`map-btn ${night ? "!bg-[#101a33] !text-[#ffd27a]" : ""}`} aria-pressed={night} aria-label={night ? "Switch to day map" : "Switch to night map"} title={night ? "Day map" : "Night map"} onClick={() => setNight(!night)}>
+        {night ? (
+          <svg viewBox="0 0 24 24" className="h-[19px] w-[19px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor" /><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" /></svg>
+        ) : (
+          <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></svg>
+        )}
+      </button>
       <button className="map-btn" aria-label="Back to city overview" onClick={onRecenter}>
         <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
       </button>
