@@ -13,19 +13,22 @@ maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 
 const ICON = {
   food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>',
+  cafe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-1 1.5 1 2 0 4M12 3c-1 1.5 1 2 0 4"/></svg>',
   sight: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-1 2-4 3-4 7h8c0-4-3-5-4-7zM5 10h14v2H5zM6 13h2v7H6zm5 0h2v7h-2zm5 0h2v7h-2zM4 21h16v1H4z"/></svg>',
 };
+const icon = (p: Place) => (p.style === "cafe" ? ICON.cafe : ICON[p.kind]);
 
 export interface CityMapProps {
   city: City;
   selected: string | null;
-  filter: "all" | "food" | "sight";
+  /** Ids of the places that match the current filters; null when nothing is filtered. */
+  visible: Set<string> | null;
   plan: Plan | null;
   planDay: number;
   onSelect: (id: string) => void;
 }
 
-export default function CityMap({ city, selected, filter, plan, planDay, onSelect }: CityMapProps) {
+export default function CityMap({ city, selected, visible, plan, planDay, onSelect }: CityMapProps) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; p: Place }>());
@@ -69,9 +72,9 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
 
     city.places.filter((p) => !p.dayTrip).forEach((p, i) => {
       const el = document.createElement("button");
-      el.className = `pin pin-${p.kind}`;
+      el.className = `pin pin-${p.kind}${p.style === "cafe" ? " pin-cafe" : ""}`;
       el.setAttribute("aria-label", p.name);
-      el.innerHTML = `<span class="pin-label">${escapeHtml(p.name)}</span><span class="pin-head">${ICON[p.kind]}</span><span class="pin-stick"></span>`;
+      el.innerHTML = `<span class="pin-label">${escapeHtml(p.name)}</span><span class="pin-head">${icon(p)}</span><span class="pin-stick"></span>`;
       el.style.setProperty("--d", `${reduce ? 0 : 1600 + i * 60}ms`);
       el.addEventListener("click", (e) => { e.stopPropagation(); onSelectRef.current(p.id); });
       // Keep pin presses away from the map's drag handlers, whose inertia would cancel the fly-to
@@ -92,13 +95,13 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     for (const [id, { el, p }] of markers.current) {
       const n = nums.get(id);
       el.classList.toggle("is-selected", id === selected);
-      el.classList.toggle("is-dim", day ? !n : filter !== "all" && p.kind !== filter);
+      el.classList.toggle("is-dim", day ? !n : !!visible && !visible.has(id));
       el.classList.toggle("is-num", !!n);
       const head = el.querySelector(".pin-head");
-      if (head) head.innerHTML = n ? `<b>${n}</b>` : ICON[p.kind];
+      if (head) head.innerHTML = n ? `<b>${n}</b>` : icon(p);
     }
     layer.current?.select(selected);
-  }, [selected, filter, plan, planDay]);
+  }, [selected, visible, plan, planDay]);
 
   // Fly to a selected place
   useEffect(() => {

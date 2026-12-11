@@ -31,6 +31,8 @@ export interface Landmark3D {
 export interface Place {
   id: string;
   kind: "food" | "sight";
+  /** For food: a street stall or snack shop (default), or a sit-down cafe. */
+  style?: "street" | "cafe";
   name: string;
   area: string;
   /** [lat, lng] in WGS84. */

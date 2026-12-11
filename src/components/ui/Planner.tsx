@@ -26,7 +26,7 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
       return { i, wd: x.getDay(), label: x.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) };
     });
   }, []);
-  const [form, setForm] = useState<Omit<PlanInput, "startWeekday"> & { start: number }>({ days: 2, start: 0, interests: ["heritage", "food"], pace: "relaxed" });
+  const [form, setForm] = useState<Omit<PlanInput, "startWeekday"> & { start: number }>({ days: 2, start: 0, interests: ["heritage", "food"], pace: "relaxed", budget: "mid" });
   const [copied, setCopied] = useState("");
 
   const go = () => onPlan(buildPlan(city, { ...form, startWeekday: starts[form.start].wd, mustSee }));
@@ -62,6 +62,12 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
       <select id="p-pace" className="field" value={form.pace} onChange={(e) => setForm((f) => ({ ...f, pace: e.target.value as PlanInput["pace"] }))}>
         <option value="relaxed">Relaxed, about 5 hours of sights a day</option>
         <option value="packed">Packed, about 7 hours a day</option>
+      </select>
+      <label className="field-label" htmlFor="p-budget">Food budget</label>
+      <select id="p-budget" className="field" value={form.budget} onChange={(e) => setForm((f) => ({ ...f, budget: e.target.value as PlanInput["budget"] }))}>
+        <option value="low">Street food, up to ₹150 a stop</option>
+        <option value="mid">Mixed, up to ₹450 a stop</option>
+        <option value="high">Anything, cafes and restaurants too</option>
       </select>
       <div className="mt-4"><button className="btn-primary" onClick={go}>{plan ? "Rebuild my plan" : "Build my plan"}</button></div>
 

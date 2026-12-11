@@ -9,7 +9,11 @@ export interface PlanInput {
   pace: "relaxed" | "packed";
   /** A place that must be included. */
   mustSee?: string;
+  /** Spend per person at each food stop: street food only, mid-range, or anything. */
+  budget?: "low" | "mid" | "high";
 }
+
+const FOOD_CAP = { low: 150, mid: 450, high: Infinity } as const;
 
 export interface Stop { place: Place; start: number; minutes: number; travel: number }
 export interface PlanDay { weekday: number; stops: Stop[]; note?: string }
@@ -148,7 +152,7 @@ export function buildPlan(city: City, input: PlanInput): Plan {
     if (foodToday >= foodPerDay) return null;
     let best: Place | null = null, bd = Infinity;
     for (const p of foods) {
-      if (usedFood.has(p.id) || !p.meals?.includes(meal)) continue;
+      if (usedFood.has(p.id) || !p.meals?.includes(meal) || (p.cost ?? 0) > FOOD_CAP[input.budget ?? "mid"] || (input.budget === "low" && p.style === "cafe")) continue;
       const { opens, closes } = openingHours(p);
       if (night && (opens ?? 0) < 17 * 60) continue;
       const start = Math.max(time, opens ?? 0);

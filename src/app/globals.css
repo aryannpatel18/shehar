@@ -10,6 +10,7 @@
   --food: #e2452b;
   --sight: #f4a81d;
   --trip: #3a2fb8;
+  --cafe: #7a4a2e;
 }
 
 @theme inline {
@@ -62,3 +63,11 @@ body { background: var(--table); color: var(--ink); font-family: var(--font-text
   .gal-arrow:hover { background: #fff; }
   .gal-arrow:active { transform: translateY(-50%) scale(.94); }
 }
+
+.chip-sm { min-height: 34px; padding: 4px 12px; font-size: 14px; }
+.pin-cafe .pin-head { background: var(--cafe); color: #fff; }
+/* One-line chip strip that scrolls sideways, fading at the edge so it reads as scrollable */
+.chip-row { display: flex; gap: 6px; overflow-x: auto; margin-inline: -20px; padding: 2px 20px 4px; scrollbar-width: thin; scroll-padding-inline: 20px;
+  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 28px), transparent); }
+.chip-quiet { background: transparent; }
+.chip-quiet[aria-pressed="true"] { background: var(--food); border-color: var(--food); color: #fff; }
