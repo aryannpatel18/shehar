@@ -12,10 +12,25 @@ export const CITY_CARDS: CityCard[] = [
   { id: "udaipur", name: "Udaipur", state: "Rajasthan", signature: "palace", landmark: "City Palace", color: "#2a9d8f", live: true },
   { id: "varanasi", name: "Varanasi", state: "Uttar Pradesh", signature: "temple", landmark: "Kashi Vishwanath", color: "#e07a1f", live: true },
   { id: "amritsar", name: "Amritsar", state: "Punjab", signature: "dome", landmark: "Golden Temple", color: "#c99a2e", live: true },
-  { id: "goa", name: "Goa", state: "Goa", signature: "facade", landmark: "Basilica of Bom Jesus", color: "#e07a3f", live: true },
+  { id: "goa", name: "Goa", state: "Goa", signature: "beach", landmark: "Beaches and old churches", color: "#e07a3f", live: true },
   { id: "shimla", name: "Shimla", state: "Himachal Pradesh", signature: "facade", landmark: "Christ Church", color: "#3f8f6a", live: true },
   { id: "dharamshala", name: "Dharamshala", state: "Himachal Pradesh", signature: "temple", landmark: "Tsuglagkhang", color: "#c2452f", live: true },
   { id: "kolkata", name: "Kolkata", state: "West Bengal", signature: "dome", landmark: "Victoria Memorial", color: "#d4a72c", live: true },
   { id: "hyderabad", name: "Hyderabad", state: "Telangana", signature: "minar", landmark: "Charminar", color: "#8e5cc2", live: true },
   { id: "rishikesh", name: "Rishikesh", state: "Uttarakhand", signature: "temple", landmark: "Tera Manzil", color: "#26a69a", live: true },
 ];
+
+/** Most-visited first; the home page's "Popular cities" rail shows these in this order. */
+export const POPULAR = ["goa", "jaipur", "delhi", "mumbai", "agra", "udaipur", "varanasi", "manali", "kochi", "rishikesh", "amritsar", "hyderabad", "shimla", "kolkata"];
+
+export type Region = "North" | "West" | "South" | "East" | "Mountains";
+export const REGIONS: Region[] = ["North", "West", "South", "East", "Mountains"];
+
+/** Region of each city, for the "All cities" filter. Cities not listed show under All only. */
+export const REGION: Record<string, Region> = {
+  delhi: "North", agra: "North", varanasi: "North", amritsar: "North", rishikesh: "North", khajuraho: "North",
+  jaipur: "West", udaipur: "West", vadodara: "West", mumbai: "West", goa: "West", jaisalmer: "West", jodhpur: "West", pushkar: "West", "mount-abu": "West",
+  hyderabad: "South", mysuru: "South", hampi: "South", kochi: "South", munnar: "South", alappuzha: "South", ooty: "South", puducherry: "South",
+  kolkata: "East", "bodh-gaya": "East", darjeeling: "East", gangtok: "East",
+  shimla: "Mountains", dharamshala: "Mountains", manali: "Mountains", leh: "Mountains", srinagar: "Mountains",
+};
