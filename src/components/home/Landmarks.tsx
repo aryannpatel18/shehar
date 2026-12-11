@@ -3,7 +3,7 @@
  * with the ground at y = 200. Used on the home page hero and the city cards.
  * Each shape has a light face (fill) and a shaded side (shade) for a cut-paper feel.
  */
-export type Silhouette = "fort" | "palace" | "facade" | "gate" | "temple" | "dome" | "station" | "minar";
+export type Silhouette = "fort" | "palace" | "facade" | "gate" | "temple" | "dome" | "station" | "minar" | "beach";
 
 interface P { fill: string; shade: string; detail?: string }
 
@@ -130,7 +130,19 @@ function Minar({ fill, shade }: P) {
   );
 }
 
-const MAP = { fort: Fort, palace: Palace, facade: Facade, gate: Gate, temple: Temple, dome: Dome, station: Station, minar: Minar };
+function Beach({ fill, shade }: P) {
+  return (
+    <g>
+      <circle cx="150" cy="78" r="26" fill={shade} />
+      <path d="M86 200c4-46 10-92 30-128l7 3c-18 36-23 80-25 125z" fill={fill} />
+      <path d="M118 72c-22-16-50-16-70 2 22-6 44-4 62 6zM118 72c-6-24-26-40-52-40 20 8 34 22 42 40zM120 72c14-20 38-28 62-20-22 2-42 12-54 26zM120 74c24-4 46 6 56 26-16-12-36-18-54-18zM116 76c-16 8-26 26-26 46 6-18 18-32 32-40z" fill={fill} />
+      <path d="M0 168c25-10 50-10 75 0s50 10 75 0 35-8 50-4v36H0z" fill={fill} />
+      <path d="M0 186c25-8 50-8 75 0s50 8 75 0 35-6 50-2v16H0z" fill={shade} opacity=".7" />
+    </g>
+  );
+}
+
+const MAP = { fort: Fort, palace: Palace, facade: Facade, gate: Gate, temple: Temple, dome: Dome, station: Station, minar: Minar, beach: Beach };
 
 export function LandmarkShape({ kind, ...p }: P & { kind: Silhouette }) {
   const C = MAP[kind];

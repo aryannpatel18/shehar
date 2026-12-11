@@ -5,7 +5,9 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { City, Place } from "@/data/types";
 import type { Plan } from "@/lib/planner";
-import { dioramaStyle } from "./style";
+import type { NightGuide } from "@/data/guides";
+import type { ResolvedStop } from "@/lib/trails";
+import { dioramaStyle, themePaint, themeSky } from "./style";
 import { LandmarkLayer } from "./landmarkLayer";
 
 // MapLibre's worker is served from public/ (copied there by scripts/copy-maplibre-worker.mjs)
@@ -14,6 +16,7 @@ maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
 const ICON = {
   food: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10"/></svg>',
   cafe: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3c-1 1.5 1 2 0 4M12 3c-1 1.5 1 2 0 4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   sight: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-1 2-4 3-4 7h8c0-4-3-5-4-7zM5 10h14v2H5zM6 13h2v7H6zm5 0h2v7h-2zm5 0h2v7h-2zM4 21h16v1H4z"/></svg>',
 };
 const icon = (p: Place) => (p.style === "cafe" ? ICON.cafe : ICON[p.kind]);
@@ -34,9 +37,16 @@ export interface CityMapProps {
   mode?: "3d" | "2d";
   /** Bump to fly back to the city overview. */
   recenter?: number;
+  /** A themed trail to draw instead of the plan: numbered stops joined by a coloured route. */
+  trail?: { stops: ResolvedStop[]; from: string; to: string } | null;
+  /** Places to frame on the map (the spots that serve a dish, for example). */
+  focus?: string[] | null;
+  /** Night map: dark style, floodlit monuments and late-night spots. */
+  night?: boolean;
+  nightGuide?: NightGuide;
 }
 
-export default function CityMap({ city, selected, visible, plan, planDay, onSelect, hovered = null, inset, mode = "3d", recenter = 0 }: CityMapProps) {
+export default function CityMap({ city, selected, visible, plan, planDay, onSelect, hovered = null, inset, mode = "3d", recenter = 0, trail = null, focus = null, night = false, nightGuide }: CityMapProps) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; p: Place }>());
@@ -120,22 +130,24 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
     return () => { cancelAnimationFrame(raf); declutterRef.current = () => {}; ms.clear(); m.remove(); map.current = null; layer.current = null; ready.current = false; };
   }, [city]);
 
-  // Selection, filter and plan numbering on the pins
+  // Selection, filter and plan or trail numbering on the pins
   useEffect(() => {
-    const day = plan?.days[planDay];
+    const day = trail ? null : plan?.days[planDay];
     const nums = new Map<string, number>();
-    day?.stops.forEach((s, i) => { if (!nums.has(s.place.id)) nums.set(s.place.id, i + 1); });
+    if (trail) trail.stops.forEach((s, i) => { if (s.place && !nums.has(s.place.id)) nums.set(s.place.id, i + 1); });
+    else day?.stops.forEach((s, i) => { if (!nums.has(s.place.id)) nums.set(s.place.id, i + 1); });
+    const numbered = !!trail || !!day;
     for (const [id, { el, p }] of markers.current) {
       const n = nums.get(id);
       el.classList.toggle("is-selected", id === selected);
-      el.classList.toggle("is-dim", day ? !n : !!visible && !visible.has(id));
+      el.classList.toggle("is-dim", numbered ? !n : !!visible && !visible.has(id));
       el.classList.toggle("is-num", !!n);
       const head = el.querySelector(".pin-head");
       if (head) head.innerHTML = n ? `<b>${n}</b>` : icon(p);
     }
     layer.current?.select(selected);
     declutterRef.current();
-  }, [selected, visible, plan, planDay]);
+  }, [selected, visible, plan, planDay, trail]);
 
   // Fly to a selected place
   useEffect(() => {
@@ -154,7 +166,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
     return () => { cancelAnimationFrame(raf); m.off("load", later); };
   }, [selected, city]);
 
-  // Draw the route of the current plan day and frame it
+  // Draw the route of the trail or the current plan day, and frame it
   useEffect(() => {
     const m = map.current;
     if (!m) return;
@@ -162,7 +174,10 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       const src = m.getSource("route") as maplibregl.GeoJSONSource | undefined;
       if (!src) return;
       const day = plan?.days[planDay];
-      const coords = day ? day.stops.filter((s) => !s.place.dayTrip).map((s) => [s.place.ll[1], s.place.ll[0]] as [number, number]) : [];
+      const coords = trail
+        ? trail.stops.filter((s) => !s.place?.dayTrip).map((s) => [s.ll[1], s.ll[0]] as [number, number])
+        : day ? day.stops.filter((s) => !s.place.dayTrip).map((s) => [s.place.ll[1], s.place.ll[0]] as [number, number]) : [];
+      m.setPaintProperty("route", "line-gradient", ["interpolate", ["linear"], ["line-progress"], 0, trail?.from ?? "#3a2fb8", 1, trail?.to ?? "#d9462b"]);
       src.setData({ type: "FeatureCollection", features: coords.length > 1 ? [{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: curve(coords) } }] : [] });
       if (coords.length) {
         const b = coords.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
@@ -170,7 +185,66 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       }
     };
     if (ready.current) draw(); else m.once("load", draw);
-  }, [plan, planDay]);
+  }, [plan, planDay, trail]);
+
+  // Numbered markers for trail stops that are not places on the map
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !trail) return;
+    const extra = trail.stops.flatMap((s, i) => {
+      if (s.place) return [];
+      const el = document.createElement("div");
+      el.className = "pin pin-extra is-num";
+      el.innerHTML = `<span class="pin-label">${escapeHtml(s.name)}</span><span class="pin-head"><b>${i + 1}</b></span><span class="pin-stick"></span>`;
+      return [new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([s.ll[1], s.ll[0]]).addTo(m)];
+    });
+    return () => extra.forEach((x) => x.remove());
+  }, [trail]);
+
+  // Frame a set of places (the spots that serve a dish)
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !focus?.length) return;
+    const pts = city.places.filter((p) => focus.includes(p.id) && !p.dayTrip).map((p) => [p.ll[1], p.ll[0]] as [number, number]);
+    if (!pts.length) return;
+    const go = () => {
+      m.stop();
+      if (pts.length === 1) m.flyTo({ center: pts[0], padding: pad.current, zoom: Math.max(m.getZoom(), 15.5), duration: 1400, essential: true });
+      else {
+        // The map's own padding already keeps clear of the panel; this adds a margin that still leaves a 160 px box on small windows
+        const c = m.getContainer();
+        const fit = (room: number, inset: number) => Math.max(0, Math.min(60, (room - inset - 160) / 2));
+        const x = fit(c.clientWidth, pad.current.left), y = fit(c.clientHeight, pad.current.bottom);
+        m.fitBounds(pts.reduce((b, c) => b.extend(c), new maplibregl.LngLatBounds(pts[0], pts[0])), { padding: { top: y, bottom: y, left: x, right: x }, pitch: modeRef.current === "2d" ? 0 : 50, duration: 1400, maxZoom: 15.5 });
+      }
+    };
+    if (ready.current) go(); else m.once("load", go);
+  }, [focus, city]);
+
+  // Day and night
+  useEffect(() => {
+    const m = map.current;
+    if (!m) return;
+    const lit = new Set([...(nightGuide?.lit ?? []), ...city.places.filter((p) => p.evening && p.kind === "sight").map((p) => p.id)]);
+    const late = new Set([...(nightGuide?.late ?? []), ...city.places.filter((p) => p.evening && p.kind === "food").map((p) => p.id)]);
+    box.current?.classList.toggle("map-night", night);
+    for (const [id, { el }] of markers.current) el.classList.toggle("is-glow", night && (lit.has(id) || late.has(id)));
+    const spots = night ? (nightGuide?.spots ?? []).map((s) => {
+      const el = document.createElement("div");
+      el.className = "pin pin-moon is-glow";
+      el.innerHTML = `<span class="pin-label">${escapeHtml(s.name)}</span><span class="pin-head">${ICON.moon}</span><span class="pin-stick"></span>`;
+      el.title = s.note;
+      return new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([s.ll[1], s.ll[0]]).addTo(m);
+    }) : [];
+    const apply = () => {
+      for (const [id, prop, value] of themePaint(night, !!city.hills)) if (m.getLayer(id)) (m.setPaintProperty as (l: string, p: string, v: unknown) => void)(id, prop, value);
+      m.setSky(themeSky(night));
+      m.setLight({ anchor: "map", color: night ? "#9fb0ff" : "#fff1dc", intensity: night ? 0.25 : 0.45, position: [1.4, 210, 35] });
+      layer.current?.setNight(night, lit);
+    };
+    if (ready.current) apply(); else m.once("load", apply);
+    return () => { spots.forEach((x) => x.remove()); m.off("load", apply); };
+  }, [night, nightGuide, city]);
 
   // Lift the pin of the card under the pointer
   useEffect(() => {

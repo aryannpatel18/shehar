@@ -58,7 +58,8 @@ async function fromGoogle(place: Place): Promise<FoodPhoto[]> {
 
 async function fromCommons(place: Place): Promise<FoodPhoto[]> {
   const own = (place.photoFiles ?? []).map((file) => ({ file, label: undefined as string | undefined }));
-  const dishes = (place.menu ?? []).filter((m) => m.photo).map((m) => ({ file: m.photo!, label: `${m.name} (typical, not from this shop)` }));
+  // Cafes only ever show photos of the cafe itself, never a generic cup of coffee or tea
+  const dishes = (place.style === "cafe" ? [] : place.menu ?? []).filter((m) => m.photo).map((m) => ({ file: m.photo!, label: `${m.name} (typical, not from this shop)` }));
   const list = [...own, ...dishes].filter((x, i, a) => a.findIndex((y) => y.file === x.file) === i).slice(0, 6);
   if (!list.length) return [];
   const titles = list.map((x) => `File:${x.file.replace(/^File:/, "")}`);
