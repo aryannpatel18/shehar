@@ -1,12 +1,16 @@
 import Link from "next/link";
 import Hero from "@/components/home/Hero";
 import CityRail from "@/components/home/CityRail";
+import AllCities from "@/components/home/AllCities";
 import { CITIES, getCity } from "@/data";
-import { CITY_CARDS } from "@/data/upcoming";
+import { CITY_CARDS, POPULAR } from "@/data/upcoming";
 import { buildPlan, formatTime } from "@/lib/planner";
 
 export default function Home() {
   const counts = Object.fromEntries(CITIES.map((c) => [c.id, { food: c.places.filter((p) => p.kind === "food").length, sights: c.places.filter((p) => p.kind === "sight").length }]));
+  // Popular cities first, then every other live city
+  const rank = (id: string) => (POPULAR.includes(id) ? POPULAR.indexOf(id) : POPULAR.length);
+  const popular = CITY_CARDS.filter((c) => c.live).sort((a, b) => rank(a.id) - rank(b.id)).slice(0, POPULAR.length);
   const vadodara = getCity("vadodara")!;
   const jaipur = getCity("jaipur")!;
   const sevUsal = vadodara.places.find((p) => p.id === "mahakali-sev-usal")!;
@@ -19,7 +23,8 @@ export default function Home() {
       <Hero />
 
       <section id="cities" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pt-[clamp(72px,10vw,136px)] pb-[clamp(56px,8vw,96px)]">
-        <CityRail cards={CITY_CARDS} counts={counts} />
+        <CityRail cards={popular} counts={counts} total={CITIES.length} />
+        <AllCities cards={CITY_CARDS} counts={counts} />
       </section>
 
       <section id="guide" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pb-[clamp(72px,10vw,136px)]">
