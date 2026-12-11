@@ -35,7 +35,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const list = city.places.filter((p) => filter === "all" || p.kind === filter);
 
   return (
-    <div className="grid h-dvh grid-rows-[minmax(0,1fr)_48%] overflow-hidden md:grid-cols-[minmax(0,1fr)_420px] md:grid-rows-1">
+    <div className={`grid h-dvh overflow-hidden md:grid-cols-[minmax(0,1fr)_420px] md:grid-rows-1 ${place && tab === "explore" ? "grid-rows-[minmax(0,1fr)_62%]" : "grid-rows-[minmax(0,1fr)_48%]"}`}>
       <div className="relative overflow-hidden bg-[radial-gradient(120%_90%_at_40%_30%,var(--table2),var(--table))]">
         <CityMap city={city} selected={selected} filter={filter} plan={tab === "plan" ? plan : null} planDay={day} onSelect={select} />
         <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex items-start gap-2.5">
