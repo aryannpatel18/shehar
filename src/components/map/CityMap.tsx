@@ -68,6 +68,8 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
       el.innerHTML = `<span class="pin-label">${escapeHtml(p.name)}</span><span class="pin-head">${ICON[p.kind]}</span><span class="pin-stick"></span>`;
       el.style.setProperty("--d", `${reduce ? 0 : 1600 + i * 60}ms`);
       el.addEventListener("click", (e) => { e.stopPropagation(); onSelectRef.current(p.id); });
+      // Keep pin presses away from the map's drag handlers, whose inertia would cancel the fly-to
+      for (const ev of ["mousedown", "pointerdown", "touchstart"]) el.addEventListener(ev, (e) => e.stopPropagation());
       const mk = new maplibregl.Marker({ element: el, anchor: "bottom" }).setLngLat([p.ll[1], p.ll[0]]).addTo(m);
       markers.current.set(p.id, { m: mk, el, p });
     });
@@ -97,9 +99,14 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     const m = map.current;
     const p = city.places.find((x) => x.id === selected);
     if (!m || !p || p.dayTrip) return;
-    const go = () => m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: 62, bearing: m.getBearing() + 25, duration: 1800, essential: true });
-    // A click during the intro animation would be swallowed by it: wait for the map to settle first
-    if (m.loaded() && !m.isMoving()) go(); else m.once("idle", go);
+    const go = () => {
+      m.stop(); // end the intro or any running camera move first
+      m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: 62, bearing: m.getBearing() + 25, duration: 1800, essential: true });
+    };
+    // Run after the click has finished going through the map's own handlers, which would otherwise cancel the move
+    let raf = 0;
+    if (m.isStyleLoaded()) raf = requestAnimationFrame(go); else m.once("load", go);
+    return () => cancelAnimationFrame(raf);
   }, [selected, city]);
 
   // Draw the route of the current plan day and frame it

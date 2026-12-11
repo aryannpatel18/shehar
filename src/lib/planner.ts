@@ -86,7 +86,8 @@ export function buildPlan(city: City, input: PlanInput): Plan {
     let pos = chosen[0].ll;
     const add = (p: Place, minutes: number) => {
       const travel = stops.length ? travelMinutes(pos, p.ll) : 0;
-      t += travel;
+      // Round arrivals up to the next 5 minutes so plans read like a person wrote them
+      t = Math.ceil((t + travel) / 5) * 5;
       stops.push({ place: p, start: t, minutes, travel });
       t += minutes;
       pos = p.ll;

@@ -33,7 +33,7 @@ export default function CityRail({ cards, counts }: { cards: CityCard[]; counts:
         tabIndex={0}
         aria-label="Cities"
         onKeyDown={(e) => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); }}
-        className="-mx-[max(5vw,16px)] flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-[max(5vw,16px)] px-[max(5vw,16px)] pb-4 [scrollbar-width:none]"
+        className="-mx-[max(5vw,16px)] -mt-4 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-[max(5vw,16px)] px-[max(5vw,16px)] pt-4 pb-12 [scrollbar-width:none] md:[mask-image:linear-gradient(to_right,transparent,black_max(5vw,16px),black_calc(100%-max(5vw,16px)),transparent)]"
       >
         {cards.map((c, i) => {
           const inner = (
@@ -47,9 +47,9 @@ export default function CityRail({ cards, counts }: { cards: CityCard[]; counts:
                 {!c.live && <span className="absolute top-4 left-4 rounded-full bg-black/35 px-3 py-1 text-[13px] font-semibold text-white backdrop-blur">Coming soon</span>}
               </div>
               <div className="flex items-start justify-between gap-3 p-5">
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-display text-[30px] leading-none">{c.name}</h3>
-                  <p className="mt-1.5 text-sm text-[var(--mute)]">{c.landmark} · {c.state}</p>
+                  <p className="mt-1.5 truncate text-sm text-[var(--mute)]" title={`${c.landmark}, ${c.state}`}>{c.landmark}</p>
                 </div>
                 {c.live && counts[c.id] && (
                   <p className="text-right text-sm leading-tight whitespace-nowrap"><b>{counts[c.id].food}</b> food spots<br /><b>{counts[c.id].sights}</b> sights</p>
@@ -59,7 +59,7 @@ export default function CityRail({ cards, counts }: { cards: CityCard[]; counts:
           );
           return (
             <motion.div key={c.id} data-card initial={reduce ? false : { opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-60px" }} transition={{ duration: 0.6, delay: (i % 4) * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
-              className="w-[min(78vw,320px)] flex-none snap-start">
+              className="w-[min(72vw,320px)] flex-none snap-start">
               {c.live ? (
                 <Link href={`/${c.id}`} className="group block overflow-hidden rounded-[28px] bg-white shadow-[0_20px_40px_-20px_rgba(11,58,64,.45)] transition-transform duration-300 hover:-translate-y-1.5">{inner}</Link>
               ) : (

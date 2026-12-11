@@ -25,19 +25,19 @@ export default function Home() {
       <section className="mx-auto max-w-[1240px] px-[max(5vw,16px)] pb-[clamp(56px,8vw,104px)]">
         <h2 className="font-display max-w-[18ch] text-[clamp(34px,4.4vw,52px)] leading-[1.02] tracking-[-0.02em]">What you get in each city</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
-          <article className="rounded-[28px] bg-white p-6 shadow-[0_20px_40px_-28px_rgba(11,58,64,.5)]">
+          <article className="flex flex-col rounded-[28px] bg-white p-6 shadow-[0_20px_40px_-28px_rgba(11,58,64,.5)]">
             <span className="inline-block rounded-full bg-[var(--food)] px-3 py-1 text-[13px] font-semibold text-white">Street food</span>
             <h3 className="font-display mt-4 text-[30px] leading-none">{sevUsal.name}</h3>
             <p className="mt-1 text-sm text-[var(--mute)]">{sevUsal.area}, Vadodara</p>
-            <p className="mt-4 text-[15px]">{sevUsal.description}</p>
-            <p className="mt-5 flex items-baseline justify-between border-t border-[var(--line)] pt-4"><span className="text-sm text-[var(--mute)]">A plate</span><b className="text-xl">{sevUsal.price.replace(" a plate", "")}</b></p>
+            <p className="mt-4 mb-6 text-[15px]">{sevUsal.description}</p>
+            <PriceRow label="A plate" value="₹30–50" source={sevUsal.source} />
           </article>
-          <article className="rounded-[28px] bg-white p-6 shadow-[0_20px_40px_-28px_rgba(11,58,64,.5)]">
+          <article className="flex flex-col rounded-[28px] bg-white p-6 shadow-[0_20px_40px_-28px_rgba(11,58,64,.5)]">
             <span className="inline-block rounded-full bg-[var(--sight)] px-3 py-1 text-[13px] font-semibold text-[#3a2600]">Fort</span>
             <h3 className="font-display mt-4 text-[30px] leading-none">{amber.name}</h3>
             <p className="mt-1 text-sm text-[var(--mute)]">{amber.area}, Jaipur</p>
-            <p className="mt-4 text-[15px]">{amber.description}</p>
-            <p className="mt-5 border-t border-[var(--line)] pt-4 text-[15px]"><b>{amber.price}</b><br /><span className="text-sm text-[var(--mute)]">Source: {amber.source}</span></p>
+            <p className="mt-4 mb-6 text-[15px]">{amber.description}</p>
+            <PriceRow label="Ticket, Indian adult" value={`₹${amber.cost}`} source={amber.source} />
           </article>
           <article className="rounded-[28px] bg-[#0b3a40] p-6 text-white shadow-[0_20px_40px_-28px_rgba(11,58,64,.7)]">
             <span className="inline-block rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold">Trip planner</span>
@@ -65,5 +65,14 @@ export default function Home() {
         </div>
       </footer>
     </main>
+  );
+}
+
+function PriceRow({ label, value, source }: { label: string; value: string; source?: string }) {
+  return (
+    <div className="mt-auto border-t border-[var(--line)] pt-4">
+      <p className="flex items-baseline justify-between gap-3"><span className="text-sm text-[var(--mute)]">{label}</span><b className="text-xl whitespace-nowrap">{value}</b></p>
+      {source && <p className="mt-1 text-[13px] text-[var(--mute)]">Source: {source}</p>}
+    </div>
   );
 }
