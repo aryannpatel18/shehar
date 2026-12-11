@@ -18,4 +18,10 @@ export const CITY_CARDS: CityCard[] = [
   { id: "kolkata", name: "Kolkata", state: "West Bengal", signature: "dome", landmark: "Victoria Memorial", color: "#d4a72c", live: true },
   { id: "hyderabad", name: "Hyderabad", state: "Telangana", signature: "minar", landmark: "Charminar", color: "#8e5cc2", live: true },
   { id: "rishikesh", name: "Rishikesh", state: "Uttarakhand", signature: "temple", landmark: "Tera Manzil", color: "#26a69a", live: true },
+  { id: "jaisalmer", name: "Jaisalmer", state: "Rajasthan", signature: "fort", landmark: "Jaisalmer Fort", color: "#d99a3e", live: true },
+  { id: "jodhpur", name: "Jodhpur", state: "Rajasthan", signature: "fort", landmark: "Mehrangarh", color: "#2f6fb5", live: true },
+  { id: "pushkar", name: "Pushkar", state: "Rajasthan", signature: "temple", landmark: "Brahma Temple", color: "#d9534f", live: true },
+  { id: "mysuru", name: "Mysuru", state: "Karnataka", signature: "palace", landmark: "Mysore Palace", color: "#c9a227", live: true },
+  { id: "hampi", name: "Hampi", state: "Karnataka", signature: "temple", landmark: "Vittala Temple", color: "#b56a3a", live: true },
+  { id: "kochi", name: "Kochi", state: "Kerala", signature: "facade", landmark: "Chinese fishing nets", color: "#2a8c6a", live: true },
 ];
