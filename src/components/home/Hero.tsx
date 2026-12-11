@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import Search from "@/components/ui/Search";
 import { LandmarkShape, type Silhouette } from "./Landmarks";
@@ -52,7 +53,10 @@ export default function Hero() {
       <div className="relative z-10 mx-auto w-full max-w-[1240px] px-[max(5vw,16px)] pt-6">
         <nav className="flex items-center justify-between">
           <span className="font-display text-[30px] leading-none">Shehar</span>
-          <a href="#cities" className="rounded-full px-4 py-2 text-[15px] font-semibold text-white/90 hover:bg-white/10">Cities</a>
+          <div className="flex gap-1">
+            <a href="#cities" className="rounded-full px-4 py-2 text-[15px] font-semibold text-white/90 hover:bg-white/10">Cities</a>
+            <Link href="/plan" className="rounded-full px-4 py-2 text-[15px] font-semibold text-white/90 hover:bg-white/10">Plan a trip</Link>
+          </div>
         </nav>
         <motion.h1 initial={reduce ? false : { y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.9, delay: 0.15, ease: [0.2, 0.8, 0.2, 1] }}
           className="font-display mt-[clamp(32px,7vh,80px)] max-w-[13ch] text-[clamp(46px,7.4vw,96px)] leading-[0.98] tracking-[-0.02em] text-balance">
