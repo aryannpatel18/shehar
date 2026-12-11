@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { City, Interest } from "@/data/types";
 import { buildPlan, formatTime, planToText, WEEKDAYS, type Plan, type PlanInput } from "@/lib/planner";
+import { isWalk } from "@/lib/geo";
 
 const INTERESTS: [Interest, string][] = [["heritage", "Heritage"], ["food", "Street food"], ["museums", "Museums"], ["nature", "Nature & family"], ["spiritual", "Spiritual"]];
 
@@ -102,7 +103,7 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
                   return (
                   <motion.li key={s.place.id + j} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: j * 0.05 }} className="relative pb-2.5 pl-5">
                     {free >= 45 && <span className="block pb-1 text-[13px] text-[var(--mute)]">Free time, about {freeTime(free)}</span>}
-                    {s.travel > 0 && <span className="block pb-1 text-[13px] text-[var(--mute)]">{s.travel} min by auto or cab</span>}
+                    {s.travel > 0 && <span className="block pb-1 text-[13px] text-[var(--mute)]">{s.travel} min {prev && isWalk(prev.place.ll, s.place.ll) ? "on foot" : "by auto or cab"}</span>}
                     <time className="absolute -left-[78px] w-[64px] text-right text-[13.5px] font-medium whitespace-nowrap tabular-nums text-[var(--ink2)]" style={{ top: lift + 2 }}>{formatTime(s.start)}</time>
                     <span className="absolute -left-[5px] h-[9px] w-[9px] rounded-full ring-[3px] ring-[var(--paper)]" style={{ top: lift + 7, background: s.place.kind === "food" ? "var(--food)" : "var(--trip)" }} />
                     <span className="block leading-tight font-medium">{s.place.name}</span>

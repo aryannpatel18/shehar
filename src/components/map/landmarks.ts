@@ -318,7 +318,48 @@ const tomb: Builder = (s, c) => {
   return g;
 };
 
-const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine, tomb };
+/** Charminar: square arched block with an open gallery on top and four tall fluted corner minarets, each capped by a small dome. Size is the width. */
+const charminar: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), d = mat(shade(c, 0.6)), lite = mat(shade(c, 1.12));
+  const h = s * 0.55, w = s * 0.8;
+  g.add(box(w, h, w, m));
+  for (const side of [-1, 1]) {
+    g.add(box(w * 0.42, h * 0.62, s * 0.02, d, 0, 0, side * w * 0.5));
+    g.add(box(s * 0.02, h * 0.62, w * 0.42, d, side * w * 0.5, 0, 0));
+  }
+  g.add(box(w * 1.06, s * 0.03, w * 1.06, lite, 0, h));
+  g.add(box(w * 0.9, s * 0.12, w * 0.9, m, 0, h + s * 0.03));
+  for (const side of [-1, 1]) for (let i = -2; i <= 2; i++) {
+    g.add(box(w * 0.08, s * 0.08, s * 0.01, d, i * w * 0.17, h + s * 0.04, side * w * 0.45));
+    g.add(box(s * 0.01, s * 0.08, w * 0.08, d, side * w * 0.45, h + s * 0.04, i * w * 0.17));
+  }
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+    const px = x * w * 0.5, pz = z * w * 0.5;
+    g.add(cyl(s * 0.07, s * 1.05, m, px, 0, pz, 12, s * 0.055));
+    for (const y of [0.55, 0.75, 0.92]) g.add(cyl(s * 0.085, s * 0.025, lite, px, s * y, pz, 12));
+    g.add(dome(s * 0.06, lite, px, s * 1.05, pz, 10));
+  }
+  return g;
+};
+
+/** Many-storey tiered temple tower (Tera Manzil): stacked shrinking storeys with ledges and a small spire. Size is the height. */
+const tiers: Builder = (s, c) => {
+  const g = new THREE.Group();
+  const m = mat(c), ledge = mat(WHITE);
+  const n = 9;
+  let y = 0;
+  for (let i = 0; i < n; i++) {
+    const w = s * (0.42 - i * 0.03), h = (s * 0.88) / n;
+    g.add(box(w, h, w, m, 0, y));
+    y += h;
+    g.add(box(w * 1.12, s * 0.012, w * 1.12, ledge, 0, y));
+  }
+  g.add(cone(s * 0.07, s * 0.12, mat(GOLD), 0, y));
+  return g;
+};
+
+const BUILDERS: Record<ModelKind, Builder> = { fort, palace, temple, dome: domeB, geodesic, gate, museum, station, facade, yantra, statue, tank, minar, lotus, shrine, tomb, charminar, tiers };
 
 export function buildLandmark(kind: ModelKind, size: number, color = "#d9a066"): THREE.Group {
   const g = BUILDERS[kind](size, new THREE.Color(color));

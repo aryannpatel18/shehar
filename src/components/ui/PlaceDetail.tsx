@@ -51,5 +51,5 @@ function directionsUrl(place: Place, city: City) {
 }
 
 function labelFor(kind: string) {
-  return ({ fort: "Fort", palace: "Palace", temple: "Temple", dome: "Tomb", tomb: "Tomb", minar: "Minaret", lotus: "Temple", shrine: "Shrine", geodesic: "Temple", gate: "Gateway", museum: "Museum", station: "Landmark building", facade: "Palace", yantra: "Observatory", statue: "Monument", tank: "Temple tank" } as Record<string, string>)[kind] ?? "Sight";
+  return ({ fort: "Fort", palace: "Palace", temple: "Temple", dome: "Tomb", tomb: "Tomb", charminar: "Monument", tiers: "Temple", minar: "Minaret", lotus: "Temple", shrine: "Shrine", geodesic: "Temple", gate: "Gateway", museum: "Museum", station: "Landmark building", facade: "Palace", yantra: "Observatory", statue: "Monument", tank: "Temple tank" } as Record<string, string>)[kind] ?? "Sight";
 }
