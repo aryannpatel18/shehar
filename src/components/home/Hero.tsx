@@ -40,8 +40,9 @@ export default function Hero() {
     >
       {/* Dusk sky: deep green-black overhead, a warm band low on the horizon */}
       <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,#0d1514_0%,#121d1b_38%,#2a2f27_62%,#7a5a3a_84%,#c08a55_100%)]" />
+      <div aria-hidden className="absolute right-[calc(18%-12vw)] bottom-[calc(24%-12vw)] -z-10 hidden h-[clamp(320px,35vw,560px)] w-[clamp(320px,35vw,560px)] rounded-full bg-[radial-gradient(circle,rgba(224,166,96,.35),rgba(224,166,96,.12)_40%,transparent_70%)] blur-2xl md:block" />
       <motion.div aria-hidden {...(reduce ? {} : { initial: { y: 60, opacity: 0 }, animate: { y: 0, opacity: 1 }, transition: { duration: 2.2, ease } })}
-        className="absolute right-[18%] bottom-[24%] -z-10 hidden h-[clamp(90px,11vw,170px)] w-[clamp(90px,11vw,170px)] rounded-full bg-[radial-gradient(circle_at_50%_40%,#f6dca6,#e0a660_60%,#c47f3f)] opacity-90 shadow-[0_0_140px_50px_rgba(224,166,96,.22)] md:block" />
+        className="absolute right-[18%] bottom-[24%] -z-10 hidden h-[clamp(90px,11vw,170px)] w-[clamp(90px,11vw,170px)] rounded-full bg-[radial-gradient(circle_at_50%_40%,#fbe8bf,#ecbd7a_45%,#d9944f_80%,#c47f3f)] opacity-95 shadow-[0_0_60px_10px_rgba(240,190,120,.35)] blur-[0.5px] md:block" />
 
       <div className="relative z-10 mx-auto w-full max-w-[1280px] px-[max(5vw,20px)] pt-7">
         <nav className="flex items-center justify-between gap-6">

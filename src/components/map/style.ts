@@ -13,11 +13,11 @@ export const PALETTE = {
   wood: "#b9c49c",
   water: "#a9c7cb",
   road: "#fdfaf3",
-  roadCase: "#d9cbb1",
+  roadCase: "#c9b797",
   rail: "#9a8b78",
   label: "#4d453a",
-  bldLow: "#fbf7ef",
-  bldHigh: "#e3d2b6",
+  bldLow: "#e6d8bf",
+  bldHigh: "#d2bb95",
 };
 
 /**
@@ -74,7 +74,7 @@ export function dioramaStyle(places: Place[] = [], opts: { hills?: boolean } = {
         id: "buildings", type: "fill-extrusion", source: "omt", "source-layer": "building", minzoom: 13,
         ...(keep ? { filter: keep } : {}),
         paint: {
-          "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, P.bldLow, 30, P.bldHigh, 80, "#cdb08a"],
+          "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, P.bldLow, 30, P.bldHigh, 80, "#b99a6e"],
           "fill-extrusion-height": ["interpolate", ["linear"], ["zoom"], 13, 0, 14.5, ["*", 1.2, ["coalesce", ["get", "render_height"], 6]]],
           "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0],
           "fill-extrusion-opacity": 0.95,
