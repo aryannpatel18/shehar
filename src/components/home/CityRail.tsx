@@ -21,7 +21,7 @@ export default function CityRail({ cards, counts }: { cards: CityCard[]; counts:
       <div className="mb-6 flex items-end justify-between gap-4">
         <div>
           <h2 className="font-display text-[clamp(34px,4.4vw,52px)] leading-none tracking-[-0.02em]">Popular cities</h2>
-          <p className="mt-2 text-[var(--mute)]">Three are mapped so far. More are on the way.</p>
+          <p className="mt-2 text-[var(--mute)]">{cards.filter((c) => c.live).length} cities mapped so far, with more on the way.</p>
         </div>
         <div className="flex gap-2">
           <button aria-label="Previous cities" onClick={() => step(-1)} className="grid h-11 w-11 place-items-center rounded-full border border-[var(--line)] text-xl hover:bg-[var(--ink)] hover:text-white">←</button>

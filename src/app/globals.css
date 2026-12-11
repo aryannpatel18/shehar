@@ -67,7 +67,8 @@ body { background: var(--table); color: var(--ink); font-family: var(--font-text
 .chip-sm { min-height: 34px; padding: 4px 12px; font-size: 14px; }
 .pin-cafe .pin-head { background: var(--cafe); color: #fff; }
 /* One-line chip strip that scrolls sideways, fading at the edge so it reads as scrollable */
-.chip-row { display: flex; gap: 6px; overflow-x: auto; margin-inline: -20px; padding: 2px 20px 4px; scrollbar-width: thin; scroll-padding-inline: 20px;
-  mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 28px), transparent); }
+.chip-row { display: flex; gap: 6px; overflow-x: auto; margin-inline: -20px; padding: 2px 20px 4px; scrollbar-width: none; scroll-padding-inline: 20px;
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent); }
+.chip-row::-webkit-scrollbar { display: none; }
 .chip-quiet { background: transparent; }
 .chip-quiet[aria-pressed="true"] { background: var(--food); border-color: var(--food); color: #fff; }

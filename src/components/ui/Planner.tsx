@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { City, Interest } from "@/data/types";
 import { buildPlan, formatTime, planToText, WEEKDAYS, type Plan, type PlanInput } from "@/lib/planner";
 
@@ -16,9 +16,13 @@ export interface PlannerProps {
   onDay: (d: number) => void;
   onCity: (id: string) => void;
   cities: { id: string; name: string; state: string }[];
+  /** Settings chosen on the /plan page; when given, the plan is built straight away. */
+  initial?: Partial<PlanForm>;
 }
 
-export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCity, cities }: PlannerProps) {
+export type PlanForm = Omit<PlanInput, "startWeekday"> & { start: number };
+
+export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCity, cities, initial }: PlannerProps) {
   const starts = useMemo(() => {
     const d = new Date();
     return Array.from({ length: 14 }, (_, i) => {
@@ -26,10 +30,19 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
       return { i, wd: x.getDay(), label: x.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) };
     });
   }, []);
-  const [form, setForm] = useState<Omit<PlanInput, "startWeekday"> & { start: number }>({ days: 2, start: 0, interests: ["heritage", "food"], pace: "relaxed", budget: "mid" });
+  const [form, setForm] = useState<PlanForm>({ days: 2, start: 0, interests: ["heritage", "food"], pace: "relaxed", budget: "mid", ...initial });
   const [copied, setCopied] = useState("");
 
   const go = () => onPlan(buildPlan(city, { ...form, startWeekday: starts[form.start].wd, mustSee }));
+  // Coming from the /plan page: build once on arrival
+  const built = useRef(false);
+  useEffect(() => {
+    if (!initial || built.current) return;
+    built.current = true;
+    onPlan(buildPlan(city, { ...form, startWeekday: starts[form.start].wd, mustSee }));
+    // On a phone the plan sits under the form: bring it into view
+    requestAnimationFrame(() => document.getElementById("plan-result")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }, [initial, city, form, starts, mustSee, onPlan]);
   const toggle = (k: Interest) => setForm((f) => ({ ...f, interests: f.interests.includes(k) ? f.interests.filter((x) => x !== k) : [...f.interests, k] }));
 
   return (
@@ -72,7 +85,7 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
       <div className="mt-4"><button className="btn-primary" onClick={go}>{plan ? "Rebuild my plan" : "Build my plan"}</button></div>
 
       {plan && (
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mt-5">
+        <motion.div id="plan-result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mt-5 scroll-mt-3">
           {plan.warnings.map((w) => <p key={w} className="my-2 rounded-lg bg-[var(--food)]/15 px-3 py-2 text-sm">{w}</p>)}
           <div className="flex flex-wrap gap-2">
             {plan.days.map((_, i) => <button key={i} className="chip" aria-pressed={i === day} onClick={() => { onDay(i); document.getElementById(`plan-day-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" }); }}>Day {i + 1}</button>)}

@@ -4,6 +4,9 @@ import { Suspense } from "react";
 import Explorer from "@/components/Explorer";
 import { CITIES, getCity } from "@/data";
 
+// The city page reads ?place= and ?tab= on the client, so navigations to it are not expected to be instant
+export const instant = false;
+
 export function generateStaticParams() {
   return CITIES.map((c) => ({ city: c.id }));
 }

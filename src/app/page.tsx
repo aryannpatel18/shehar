@@ -50,7 +50,7 @@ export default function Home() {
                 </li>
               ))}
             </ol>
-            <Link href="/jaipur" className="mt-6 inline-flex min-h-11 self-start items-center rounded-full bg-white px-5 font-semibold text-[#0b3a40] hover:bg-[var(--sight)]">Plan your own →</Link>
+            <Link href="/plan" className="mt-6 inline-flex min-h-11 self-start items-center rounded-full bg-white px-5 font-semibold text-[#0b3a40] hover:bg-[var(--sight)]">Plan your own →</Link>
           </article>
         </div>
       </section>

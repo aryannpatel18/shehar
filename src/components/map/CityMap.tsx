@@ -110,7 +110,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
     if (!m || !p || p.dayTrip) return;
     const go = () => {
       m.stop(); // end the intro or any running camera move first
-      m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: 62, bearing: m.getBearing() + 25, duration: 1800, essential: true });
+      m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: p.view?.pitch ?? 62, bearing: p.view?.bearing ?? m.getBearing() + 25, duration: 1800, essential: true });
     };
     // isStyleLoaded() stays false while tiles stream in, and "load" has already fired by then,
     // so track the load ourselves. Run on the next frame, after the click has left the map's handlers.
