@@ -63,7 +63,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       m.addLayer(l);
       m.addSource("route", { type: "geojson", data: { type: "FeatureCollection", features: [] }, lineMetrics: true });
       m.addLayer({ id: "route-shadow", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#000", "line-opacity": 0.15, "line-width": 10, "line-translate": [3, 4] } });
-      m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 6, "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "#3a2fb8", 1, "#e2452b"] } });
+      m.addLayer({ id: "route", type: "line", source: "route", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-width": 4, "line-gradient": ["interpolate", ["linear"], ["line-progress"], 0, "#1b1915", 1, "#b23f26"] } });
       // Intro: tilt into 3D and turn, without changing zoom (no extra tile loads)
       if (!reduce) m.easeTo({ pitch: 58, bearing: city.bearing ?? 0, duration: 2200, easing: (t) => 1 - Math.pow(1 - t, 3), essential: true });
       // 3D terrain only for hilly cities, and only once the flat map has drawn, so it never delays first paint

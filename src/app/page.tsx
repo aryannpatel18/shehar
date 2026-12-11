@@ -15,53 +15,62 @@ export default function Home() {
   const day = buildPlan(jaipur, { days: 1, startWeekday: 6, interests: ["heritage", "food"], pace: "relaxed" }).days[0];
 
   return (
-    <main className="bg-[#fbf8f2] text-[var(--ink)]">
+    <main className="bg-[var(--paper)] text-[var(--ink)]">
       <Hero />
 
-      <section id="cities" className="mx-auto max-w-[1240px] px-[max(5vw,16px)] pt-[clamp(56px,8vw,104px)] pb-[clamp(40px,6vw,72px)]">
+      <section id="cities" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pt-[clamp(72px,10vw,136px)] pb-[clamp(56px,8vw,96px)]">
         <CityRail cards={CITY_CARDS} counts={counts} />
       </section>
 
-      <section className="mx-auto max-w-[1240px] px-[max(5vw,16px)] pb-[clamp(56px,8vw,104px)]">
-        <h2 className="font-display max-w-[18ch] text-[clamp(34px,4.4vw,52px)] leading-[1.02] tracking-[-0.02em]">What you get in each city</h2>
-        <div className="mt-8 grid items-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)]">
-          <article className="flex flex-col rounded-[28px] bg-white p-6 shadow-[0_20px_40px_-28px_rgba(11,58,64,.5)]">
-            <span className="self-start rounded-full bg-[var(--food)] px-3 py-1 text-[13px] font-semibold text-white">Street food</span>
-            <h3 className="font-display mt-4 text-[30px] leading-none">{sevUsal.name}</h3>
-            <p className="mt-1 text-sm text-[var(--mute)]">{sevUsal.area}, Vadodara</p>
-            <p className="mt-4 mb-6 text-[15px]">{sevUsal.description}</p>
+      <section id="guide" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pb-[clamp(72px,10vw,136px)]">
+        <div className="border-b border-[var(--line)] pb-6">
+          <p className="eyebrow">02 · In every city</p>
+          <h2 className="font-display mt-3 max-w-[16ch] text-[clamp(38px,5vw,64px)] leading-[0.98] tracking-[-0.025em]">Plate prices, ticket prices and a day plan</h2>
+        </div>
+        <div className="mt-10 grid items-start gap-x-10 gap-y-12 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.15fr)]">
+          <article className="flex flex-col">
+            <p className="eyebrow !text-[var(--accent)]">Street food · Vadodara</p>
+            <h3 className="font-display mt-4 text-[36px] leading-[1.02]">{sevUsal.name}</h3>
+            <p className="mt-2 text-sm text-[var(--mute)]">{sevUsal.area}</p>
+            <p className="mt-5 mb-8 text-[16px] leading-[1.65] text-[var(--ink2)]">{sevUsal.description}</p>
             <PriceRow label="A plate" value="₹30–50" source={sevUsal.source} />
           </article>
-          <article className="flex flex-col rounded-[28px] bg-white p-6 shadow-[0_20px_40px_-28px_rgba(11,58,64,.5)]">
-            <span className="self-start rounded-full bg-[var(--sight)] px-3 py-1 text-[13px] font-semibold text-[#3a2600]">Fort</span>
-            <h3 className="font-display mt-4 text-[30px] leading-none">{amber.name}</h3>
-            <p className="mt-1 text-sm text-[var(--mute)]">{amber.area}, Jaipur</p>
-            <p className="mt-4 mb-6 text-[15px]">{amber.description}</p>
+          <article className="flex flex-col md:border-l md:border-[var(--line)] md:pl-10">
+            <p className="eyebrow !text-[var(--accent)]">Fort · Jaipur</p>
+            <h3 className="font-display mt-4 text-[36px] leading-[1.02]">{amber.name}</h3>
+            <p className="mt-2 text-sm text-[var(--mute)]">{amber.area}</p>
+            <p className="mt-5 mb-8 text-[16px] leading-[1.65] text-[var(--ink2)]">{amber.description}</p>
             <PriceRow label="Ticket, Indian adult" value={`₹${amber.cost}`} source={amber.source} />
           </article>
-          <article className="flex flex-col rounded-[28px] bg-[#0b3a40] p-6 text-white shadow-[0_20px_40px_-28px_rgba(11,58,64,.7)]">
-            <span className="self-start rounded-full bg-white/15 px-3 py-1 text-[13px] font-semibold">Trip planner</span>
-            <h3 className="font-display mt-4 text-[30px] leading-none">A Saturday in Jaipur</h3>
-            <ol className="mt-5 space-y-2.5">
+          <article className="grain relative flex flex-col overflow-hidden rounded-[20px] bg-[var(--night)] p-7 text-[var(--paper)] md:p-8">
+            <p className="eyebrow !text-[var(--brass-lt)]">Trip planner</p>
+            <h3 className="font-display mt-4 text-[36px] leading-[1.02]">A Saturday in Jaipur</h3>
+            <ol className="mt-6 border-l border-[var(--paper)]/15">
               {day.stops.map((s, i) => (
-                <li key={i} className="grid grid-cols-[72px_minmax(0,1fr)] gap-3 text-[15px]">
-                  <time className="font-semibold whitespace-nowrap text-[var(--sight)]">{formatTime(s.start)}</time>
+                <li key={i} className="relative grid grid-cols-[76px_minmax(0,1fr)] gap-3 py-[7px] pl-5 text-[15px]">
+                  <span className="absolute top-[14px] -left-[3.5px] h-[6px] w-[6px] rounded-full bg-[var(--brass-lt)]" />
+                  <time className="num whitespace-nowrap text-[var(--paper)]/55">{formatTime(s.start)}</time>
                   <span>{s.place.name}</span>
                 </li>
               ))}
             </ol>
-            <Link href="/plan" className="mt-6 inline-flex min-h-11 self-start items-center rounded-full bg-white px-5 font-semibold text-[#0b3a40] hover:bg-[var(--sight)]">Plan your own →</Link>
+            <Link href="/plan" className="mt-8 inline-flex min-h-12 items-center gap-2 self-start rounded-full bg-[var(--paper)] px-6 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)]">Plan your own <span aria-hidden>→</span></Link>
           </article>
         </div>
       </section>
 
-      <footer className="bg-[#0b3a40] text-white/75">
-        <div className="mx-auto flex max-w-[1240px] flex-wrap items-end justify-between gap-6 px-[max(5vw,16px)] py-10">
-          <div>
-            <p className="font-display text-[30px] leading-none text-white">Shehar</p>
-            <p className="mt-2 max-w-[48ch] text-sm">Prices change. Each place says where its price came from, and ones we could not confirm are marked as unverified.</p>
+      <footer className="grain relative bg-[var(--night)] text-[var(--paper)]/65">
+        <div className="mx-auto max-w-[1280px] px-[max(5vw,20px)] pt-16 pb-10">
+          <div className="flex flex-wrap items-end justify-between gap-10 border-b border-[var(--paper)]/12 pb-12">
+            <p className="font-display text-[clamp(56px,9vw,128px)] leading-[0.85] tracking-[-0.03em] text-[var(--paper)]">Shehar</p>
+            <nav className="flex flex-wrap gap-x-8 gap-y-3 text-[15px]">
+              {CITIES.map((c) => <Link key={c.id} href={`/${c.id}`} className="text-[var(--paper)]/80 transition-colors hover:text-[var(--paper)]">{c.name}</Link>)}
+            </nav>
           </div>
-          <p className="text-sm">Map data © OpenStreetMap contributors · Tiles by OpenFreeMap</p>
+          <div className="flex flex-wrap items-start justify-between gap-6 pt-8 text-[13.5px]">
+            <p className="max-w-[52ch]">Prices change. Each place says where its price came from, and ones we could not confirm are marked as unverified.</p>
+            <p>Map data © OpenStreetMap contributors · Tiles by OpenFreeMap</p>
+          </div>
         </div>
       </footer>
     </main>
@@ -70,9 +79,9 @@ export default function Home() {
 
 function PriceRow({ label, value, source }: { label: string; value: string; source?: string }) {
   return (
-    <div className="mt-6 border-t border-[var(--line)] pt-4">
-      <p className="flex items-baseline justify-between gap-3"><span className="text-sm text-[var(--mute)]">{label}</span><b className="text-xl whitespace-nowrap">{value}</b></p>
-      <p className="mt-1 truncate text-[13px] text-[var(--mute)]" title={source}>{source ? `Source: ${source}` : "\u00a0"}</p>
+    <div className="border-t border-[var(--line)] pt-5">
+      <p className="flex items-baseline justify-between gap-3"><span className="eyebrow">{label}</span><span className="font-display num text-[34px] leading-none whitespace-nowrap">{value}</span></p>
+      <p className="mt-2 truncate text-[13px] text-[var(--mute)]" title={source}>{source ? `Source: ${source}` : "\u00a0"}</p>
     </div>
   );
 }
