@@ -35,5 +35,6 @@ export const durationText = (min: number) => (min < 60 ? `${min} min` : `${Math.
 export const TRAIL_STYLE = {
   food: { label: "Food walk", from: "#f06a4a", to: "#c23a1e", ink: "#b4321a", tint: "#fff1ec" },
   heritage: { label: "Heritage walk", from: "#e8a317", to: "#9a5b00", ink: "#7a4b00", tint: "#fff7e2" },
+  nature: { label: "Nature trail", from: "#38b26b", to: "#137a5c", ink: "#11643f", tint: "#eaf8ef" },
   sunset: { label: "Sunset & evening", from: "#d6336c", to: "#f08c00", ink: "#a61e4d", tint: "#fff0f4" },
 } as const;

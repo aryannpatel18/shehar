@@ -78,6 +78,6 @@ export const goa: CityGuide = {
     tips: ["North and South Goa are far apart: pick a base near what you want to do.", "Old Goa's churches close for a break around midday."],
   },
   costs: { stay: [700, 3500, 14000], food: [450, 1400, 3800], transport: [400, 1000, 2500] },
-  gems: ["reis-magos", "mangueshi", "bhatti-village", "mojigao", "josephs-bar"],
-  photo: ["fontainhas", "panjim-church", "chapora-fort", "dona-paula", "palolem", "bom-jesus"],
+  gems: ["butterfly-beach", "cola-beach", "kakolem", "galgibaga", "divar-island", "netravali-lake", "cabo-de-rama", "st-augustine", "reis-magos", "mangueshi"],
+  photo: ["parra-road", "butterfly-beach", "fontainhas", "panjim-church", "chapora-fort", "dona-paula", "palolem", "bom-jesus"],
 };
