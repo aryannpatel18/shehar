@@ -21,12 +21,12 @@ type Filter = "all" | "food" | "cafe" | "sight";
 type Budget = "any" | "free" | "100" | "300" | "treat";
 
 const FILTERS: [Filter, string][] = [["all", "Everything"], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"]];
-const BUDGETS: [Budget, string][] = [["any", "Any budget"], ["free", "Free"], ["100", "Under ₹100"], ["300", "Under ₹300"], ["treat", "₹300 and up"]];
+const BUDGETS: [Budget, string][] = [["any", "Any budget"], ["free", "Free"], ["100", "Up to ₹100"], ["300", "Up to ₹300"], ["treat", "Over ₹300"]];
 
 const group = (p: Place): Exclude<Filter, "all"> => (p.kind === "sight" ? "sight" : p.style === "cafe" ? "cafe" : "food");
 /** Per-person cost against a budget band. Places with no known price only show under "Any budget". */
 const fits = (p: Place, b: Budget) =>
-  b === "any" || (p.cost != null && (b === "free" ? p.cost === 0 : b === "100" ? p.cost < 100 : b === "300" ? p.cost < 300 : p.cost >= 300));
+  b === "any" || (p.cost != null && (b === "free" ? p.cost === 0 : b === "100" ? p.cost <= 100 : b === "300" ? p.cost <= 300 : p.cost > 300));
 const SECTION: Record<Exclude<Filter, "all">, string> = { food: "Top street food", cafe: "Cafes", sight: "Sights" };
 
 export default function Explorer({ cityId }: { cityId: string }) {
@@ -92,11 +92,11 @@ export default function Explorer({ cityId }: { cityId: string }) {
               <PlaceDetail key={place.id} city={city} place={place} onBack={() => setSelected(null)} onPlan={() => { setMustSee(place.id); setTab("plan"); }} />
             ) : (
               <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="Show">
-                  {FILTERS.map(([k, l]) => <button key={k} className="chip" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
+                <div className="chip-row mb-1.5" role="group" aria-label="Show">
+                  {FILTERS.map(([k, l]) => <button key={k} className="chip chip-sm shrink-0" aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}
                 </div>
-                <div className="-mx-5 mb-2 flex gap-1.5 overflow-x-auto px-5 pb-1 [scrollbar-width:none]" role="group" aria-label="Budget per person">
-                  {BUDGETS.map(([k, l]) => <button key={k} className="chip chip-sm shrink-0" aria-pressed={budget === k} onClick={() => setBudget(k)}>{l}</button>)}
+                <div className="chip-row mb-2" role="group" aria-label="Budget per person">
+                  {BUDGETS.map(([k, l]) => <button key={k} className="chip chip-sm chip-quiet shrink-0" aria-pressed={budget === k} onClick={(e) => { setBudget(k); e.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); }}>{l}</button>)}
                 </div>
                 {!sections.length && <p className="py-6 text-[var(--mute)]">Nothing here at this budget yet. Try a wider one.</p>}
                 {sections.map(({ g, items }) => (
