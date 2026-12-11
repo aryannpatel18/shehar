@@ -74,6 +74,10 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
 .pin:hover .pin-label, .pin.is-selected .pin-label, .pin.is-hover .pin-label, .pin:focus-visible .pin-label { opacity: 1; transform: none; }
 .pin:hover .pin-head, .pin.is-selected .pin-head, .pin.is-hover .pin-head { transform: rotate(-45deg) scale(1.16); }
 .pin.is-dim { opacity: .28; filter: grayscale(1); }
+.pin-head { transition: transform .35s var(--ease-out), width .25s, height .25s; }
+.pin.is-packed .pin-head { width: 14px; height: 14px; border-width: 2px; }
+.pin.is-packed .pin-head > * { display: none; }
+.pin.is-packed .pin-stick { height: 4px; }
 .pin.is-selected::after { content: ""; position: absolute; bottom: -5px; width: 34px; height: 12px; border-radius: 50%; border: 1.5px solid var(--accent); animation: pin-ring 1.8s var(--ease-out) infinite; }
 @keyframes pin-drop { from { transform: translateY(-40px); opacity: 0; } }
 @keyframes pin-ring { to { transform: scale(2.4); opacity: 0; } }
