@@ -49,7 +49,7 @@ export default function Hero() {
           <Link href="/" className="font-display text-[30px] leading-none tracking-[-0.01em]">Shehar</Link>
           <div className="flex items-center gap-1 text-[14.5px] text-white/85">
             <a href="#cities" className="hidden rounded-full px-4 py-2 transition-colors hover:text-white sm:block">Cities</a>
-            <a href="#guide" className="hidden rounded-full px-4 py-2 transition-colors hover:text-white sm:block">What&apos;s inside</a>
+            <Link href="/hidden-gems" className="rounded-full px-3 py-2 transition-colors hover:text-white sm:px-4">Hidden gems</Link>
             <Link href="/plan" className="ml-2 rounded-full border border-white/40 px-4 py-2 text-white transition-colors hover:bg-white hover:text-[var(--night)]">Plan a trip</Link>
           </div>
         </nav>

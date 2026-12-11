@@ -181,10 +181,11 @@ export default function Explorer({ cityId }: { cityId: string }) {
               {([["top", "Top picks"], ["dish", ""], ["food", "Street food"], ["cafe", "Cafes"], ["sight", "Sights"], ["gems", "Hidden gems"], ["photo", "Photo spots"]] as const).map(([k, title]) => {
                 if (k === "dish") return guide?.dishes.length ? <DishRow key="dish" dishes={guide.dishes} onOpen={(id) => { setDish(id); setSnap("half"); }} wide={desktop} /> : null;
                 const items = k === "top" ? list.filter((p) => (p.priority ?? 0) >= 5)
-                  : k === "gems" || k === "photo" ? (guide?.[k] ?? []).map((id) => list.find((p) => p.id === id)).filter((p) => !!p)
+                  : k === "gems" ? [...new Set([...(guide?.gems ?? []), ...list.filter((p) => p.label === "Hidden gem").map((p) => p.id)])].map((id) => list.find((p) => p.id === id)).filter((p) => !!p)
+                  : k === "photo" ? (guide?.photo ?? []).map((id) => list.find((p) => p.id === id)).filter((p) => !!p)
                   : list.filter((p) => groupOf(p) === k);
                 if (!items.length) return null;
-                return <CardRow key={k} title={title} count={items.length} items={items} onOpen={select} onHover={desktop ? setHovered : undefined} onAll={k === "top" || k === "gems" || k === "photo" ? undefined : () => setFilter(k)} wide={desktop} />;
+                return <CardRow key={k} title={title} count={items.length} items={items} onOpen={select} onHover={desktop ? setHovered : undefined} onAll={k === "top" || k === "photo" ? undefined : k === "gems" ? () => router.push(`/hidden-gems?city=${city.id}`) : () => setFilter(k)} wide={desktop} />;
               })}
             </div>
           ) : (
