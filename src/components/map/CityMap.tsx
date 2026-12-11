@@ -30,6 +30,7 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
   const map = useRef<maplibregl.Map | null>(null);
   const markers = useRef(new Map<string, { m: maplibregl.Marker; el: HTMLElement; p: Place }>());
   const layer = useRef<LandmarkLayer | null>(null);
+  const ready = useRef(false);
   const onSelectRef = useRef(onSelect);
   useEffect(() => { onSelectRef.current = onSelect; }, [onSelect]);
 
@@ -50,6 +51,7 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     map.current = m;
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
     m.on("load", () => {
+      ready.current = true;
       m.setTerrain({ source: "dem", exaggeration: 1.3 });
       const l = new LandmarkLayer(city.places);
       layer.current = l;
@@ -75,7 +77,7 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
     });
 
     const ms = markers.current;
-    return () => { ms.clear(); m.remove(); map.current = null; layer.current = null; };
+    return () => { ms.clear(); m.remove(); map.current = null; layer.current = null; ready.current = false; };
   }, [city]);
 
   // Selection, filter and plan numbering on the pins
@@ -103,10 +105,12 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
       m.stop(); // end the intro or any running camera move first
       m.flyTo({ center: [p.ll[1], p.ll[0]], zoom: Math.max(m.getZoom(), 16), pitch: 62, bearing: m.getBearing() + 25, duration: 1800, essential: true });
     };
-    // Run after the click has finished going through the map's own handlers, which would otherwise cancel the move
+    // isStyleLoaded() stays false while tiles stream in, and "load" has already fired by then,
+    // so track the load ourselves. Run on the next frame, after the click has left the map's handlers.
     let raf = 0;
-    if (m.isStyleLoaded()) raf = requestAnimationFrame(go); else m.once("load", go);
-    return () => cancelAnimationFrame(raf);
+    const later = () => { raf = requestAnimationFrame(go); };
+    if (ready.current) later(); else m.once("load", later);
+    return () => { cancelAnimationFrame(raf); m.off("load", later); };
   }, [selected, city]);
 
   // Draw the route of the current plan day and frame it
@@ -124,7 +128,7 @@ export default function CityMap({ city, selected, filter, plan, planDay, onSelec
         m.fitBounds(b, { padding: 90, pitch: 55, duration: 1600, maxZoom: 15.5 });
       }
     };
-    if (m.isStyleLoaded() && m.getSource("route")) draw(); else m.once("idle", draw);
+    if (ready.current) draw(); else m.once("load", draw);
   }, [plan, planDay]);
 
   // Inline style: maplibre-gl.css sets position on the container, which would override a Tailwind class

@@ -38,7 +38,7 @@ export default function Hero() {
     >
       {/* Sun */}
       <motion.div aria-hidden initial={reduce ? false : { y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.6, ease: [0.2, 0.8, 0.2, 1] }}
-        className="absolute right-[16%] bottom-[30%] h-[clamp(70px,10vw,150px)] w-[clamp(70px,10vw,150px)] rounded-full bg-[radial-gradient(circle_at_38%_32%,#fff1c9,#f6b941_55%,#e9932e)] shadow-[0_0_80px_20px_rgba(244,168,29,.22)]" />
+        className="absolute right-[16%] bottom-[30%] hidden md:block h-[clamp(70px,10vw,150px)] w-[clamp(70px,10vw,150px)] rounded-full bg-[radial-gradient(circle_at_38%_32%,#fff1c9,#f6b941_55%,#e9932e)] shadow-[0_0_80px_20px_rgba(244,168,29,.22)]" />
 
       {/* Kites, a nod to Uttarayan */}
       {KITES.map((k, i) => (
@@ -69,7 +69,7 @@ export default function Hero() {
 
       {/* Skyline: far, mid and near layers with pointer parallax. A 5:1 stage, wider than the screen on phones. */}
       <div aria-hidden className="pointer-events-none relative mt-10 md:mt-auto">
-        <div className="relative left-1/2 aspect-[5/1] w-[190%] -translate-x-1/2 sm:w-[140%] md:w-[108%]">
+        <div className="relative left-1/2 aspect-[5/1] w-[160%] -translate-x-1/2 sm:w-[140%] md:w-[108%]">
           <motion.svg style={{ x: farX }} viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax meet" className="absolute inset-x-0 bottom-[12%] h-[78%] w-full opacity-60">
             {FAR.map((f, i) => (
               <motion.g key={i} initial={reduce ? false : { y: 120 }} animate={{ y: 0 }} transition={{ duration: 1.1, delay: 0.2 + i * 0.05, ease: [0.2, 0.9, 0.3, 1] }}>
