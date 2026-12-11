@@ -75,16 +75,16 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
             <div key={i} id={`plan-day-${i}`} onClick={() => i !== day && onDay(i)} className={`scroll-mt-4 transition-opacity ${i === day ? "" : "cursor-pointer opacity-50 hover:opacity-80"}`}>
               <h4 className="font-display mt-5 mb-1 flex justify-between text-[22px]">Day {i + 1}<small className="font-sans text-sm text-[var(--mute)]">{WEEKDAYS[d.weekday]}</small></h4>
               {d.note && <p className="text-sm text-[var(--mute)]">{d.note}</p>}
-              <ol className="ml-[60px] border-l-[3px] border-[var(--line)]">
+              <ol className="ml-[72px] border-l-[3px] border-[var(--line)]">
                 {d.stops.map((s, j) => {
                   const prev = d.stops[j - 1];
                   const free = prev ? s.start - s.travel - (prev.start + prev.minutes) : 0;
                   const lift = (s.travel > 0 ? 24 : 0) + (free >= 45 ? 24 : 0); // lines above the stop name
                   return (
                   <motion.li key={s.place.id + j} initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: j * 0.05 }} className="relative pb-2.5 pl-5">
-                    {free >= 45 && <span className="block pb-1 text-[13px] text-[var(--mute)]">Free time, about {free >= 90 ? `${Math.round(free / 30) / 2} hours` : `${free} min`}</span>}
+                    {free >= 45 && <span className="block pb-1 text-[13px] text-[var(--mute)]">Free time, about {freeTime(free)}</span>}
                     {s.travel > 0 && <span className="block pb-1 text-[13px] text-[var(--mute)]">{s.travel} min by auto or cab</span>}
-                    <time className="absolute -left-[64px] w-[54px] text-right text-sm font-bold whitespace-nowrap" style={{ top: lift + 2 }}>{formatTime(s.start)}</time>
+                    <time className="absolute -left-[78px] w-[64px] text-right text-sm font-bold whitespace-nowrap tabular-nums" style={{ top: lift + 2 }}>{formatTime(s.start)}</time>
                     <span className="absolute -left-[8px] h-[13px] w-[13px] rounded-full border-2 border-[var(--card)]" style={{ top: lift + 6, background: s.place.kind === "food" ? "var(--food)" : "var(--trip)" }} />
                     <b className="block leading-tight">{s.place.name}</b>
                     <span className="text-sm text-[var(--mute)]">{s.place.cost == null ? "Price unverified" : s.place.cost === 0 ? "Free" : `About ₹${s.place.cost}${s.place.verified ? "" : " (unverified)"}`} · {s.minutes} min</span>
@@ -108,4 +108,11 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
       )}
     </div>
   );
+}
+
+/** "45 min", "1 hour", "1½ hours", "5 hours" */
+function freeTime(min: number): string {
+  if (min < 60) return `${min} min`;
+  const halves = Math.round(min / 30), whole = Math.floor(halves / 2), half = halves % 2 ? "½" : "";
+  return `${whole}${half} ${whole === 1 && !half ? "hour" : "hours"}`;
 }
