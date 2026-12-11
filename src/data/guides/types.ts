@@ -61,9 +61,77 @@ export interface NightGuide {
   spots?: NightSpot[];
 }
 
-export interface CityGuide {
+export interface CityGuide extends CityExtras {
   city: string;
   trails: Trail[];
   dishes: Dish[];
   night: NightGuide;
+}
+
+/** A part of town with its own character. */
+export interface Area {
+  id: string;
+  name: string;
+  /** What it feels like, in a sentence. */
+  vibe: string;
+  /** Best time of day to go. */
+  best: string;
+  /** [lat, lng] of its centre. */
+  ll: [number, number];
+  /** Places in the area, best first. */
+  places: string[];
+}
+
+/** Month-by-month weather: average high and low in °C, and rainfall in mm. Index 0 = January. */
+export interface Climate {
+  hi: number[];
+  lo: number[];
+  rain: number[];
+  /** Months (0 = January) that are the best time to go. */
+  best: number[];
+  /** Months to avoid (heat or heavy rain). */
+  avoid: number[];
+  note: string;
+}
+
+export interface Festival {
+  name: string;
+  /** Months it usually falls in (0 = January); many follow the lunar calendar and move each year. */
+  months: number[];
+  when: string;
+  blurb: string;
+}
+
+export interface Arrival {
+  /** Where you arrive ("Airport", "Railway station"). */
+  from: string;
+  /** How far it is from the centre, as text. */
+  distance: string;
+  options: { how: string; fare: string; time: string }[];
+}
+
+export interface GettingAround {
+  arrive: Arrival[];
+  /** Ways to get around town with rough fares. */
+  local: { mode: string; fare: string; note?: string }[];
+  tips: string[];
+}
+
+/** Rough spend per person per day in INR, for [backpacker, comfort, luxury]. Stay assumes two sharing a room. */
+export interface DailyCosts {
+  stay: [number, number, number];
+  food: [number, number, number];
+  transport: [number, number, number];
+}
+
+export interface CityExtras {
+  areas?: Area[];
+  climate?: Climate;
+  festivals?: Festival[];
+  getting?: GettingAround;
+  costs?: DailyCosts;
+  /** Local favourites most visitors miss. */
+  gems?: string[];
+  /** Places that are especially good for pictures. */
+  photo?: string[];
 }
