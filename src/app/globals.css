@@ -153,3 +153,25 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
 
 .fly-dot:hover .fly-dot-name, .fly-dot:focus-visible .fly-dot-name { background: #14171c; color: #fff; }
 @media (max-width: 699px) { .fly-map .maplibregl-ctrl-top-right { display: none; } }
+/* Trip planner: option cards turn dark when picked */
+.pc-on .pc-mute { color: rgb(255 255 255 / .78); }
+.pc-on .pc-acc { color: var(--brass-lt); }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
+
+/* Saved places: a heart badge on the pin */
+.pin-heart { position: absolute; top: -7px; right: -9px; width: 22px; height: 22px; border-radius: 999px; background: #fff; display: none; place-items: center; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
+.pin-heart svg { width: 13px; height: 13px; fill: #ff3d6e; }
+.pin.is-saved .pin-heart { display: grid; animation: heart-pop .45s var(--ease-out) both; }
+.pin.is-packed .pin-heart { width: 14px; height: 14px; top: -6px; right: -6px; }
+.pin.is-packed .pin-heart svg { width: 9px; height: 9px; }
+@keyframes heart-pop { from { transform: scale(.3); } 60% { transform: scale(1.2); } }
+
+/* Small maps on the tool pages */
+.mini-pin { width: 30px; height: 30px; border-radius: 999px; background: var(--c); border: 3px solid #fff; box-shadow: 0 6px 14px -4px rgba(0,0,0,.45); display: grid; place-items: center; cursor: pointer; color: #fff; animation: pin-drop .6s var(--ease-out) both; }
+.mini-pin:empty { width: 18px; height: 18px; border-width: 2.5px; }
+.mini-pin b { font: 700 13px var(--font-text), sans-serif; }
+.me-dot { width: 18px; height: 18px; border-radius: 999px; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26,115,232,.25), 0 2px 6px rgba(0,0,0,.35); animation: me-pulse 2s ease-out infinite; }
+@keyframes me-pulse { 50% { box-shadow: 0 0 0 14px rgba(26,115,232,.08), 0 2px 6px rgba(0,0,0,.35); } }

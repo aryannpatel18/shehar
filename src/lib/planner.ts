@@ -6,11 +6,23 @@ export interface PlanInput {
   /** Weekday of the first day, 0 = Sunday. */
   startWeekday: number;
   interests: Interest[];
-  pace: "relaxed" | "packed";
+  pace: "relaxed" | "balanced" | "packed";
   /** A place that must be included. */
   mustSee?: string;
   /** Spend per person at each food stop: street food only, mid-range, or anything. */
   budget?: "low" | "mid" | "high";
+  /** Which sights may go in, instead of matching `interests` against tags. */
+  pick?: (p: Place) => boolean;
+  /** Extra weight added to a sight's priority when choosing what to fit in. */
+  boost?: (p: Place) => number;
+  /** Allow a full day out of the city (default true). */
+  dayTrips?: boolean;
+  /** Minute of the day the first stop starts, for every day (default 9 am relaxed, 8:30 am otherwise). */
+  dayStart?: number;
+  /** Per-day overrides by day index: a later start and a shorter sightseeing budget, for arrival days. */
+  late?: Record<number, { start: number; cap: number }>;
+  /** Keep each day compact: a sight joins a day only if it is within this many km of a stop already on it. */
+  spread?: number;
 }
 
 const FOOD_CAP = { low: 150, mid: 450, high: Infinity } as const;
@@ -53,6 +65,9 @@ export function openingHours(p: Place): { opens?: number; closes?: number } {
     return { opens: at(m[1], m[2], m[3]), closes: at(m[4], m[5], m[6]) };
   }
   const h = p.hours.toLowerCase();
+  // "Sunrise to sunset", "10 am to sunset": sunset taken as 6 pm, about the year-round average in India
+  const sun = h.match(/(?:(\d{1,2})(?::(\d\d))?\s*(am|pm)|sunrise|daytime|daily|open)\s*(?:to|till|until)\s*sunset/);
+  if (sun) return { opens: sun[1] ? ((+sun[1] % 12) + (sun[3] === "pm" ? 12 : 0)) * 60 + (sun[2] ? +sun[2] : 0) : h.includes("sunrise") ? 6 * 60 : undefined, closes: 18 * 60 };
   if (/^evenings?\b/.test(h)) return { opens: 17 * 60 + 30 };
   if (/^lunch\b/.test(h)) return { opens: 12 * 60 };
   if (/^afternoon\b/.test(h)) return { opens: 14 * 60 };
@@ -71,35 +86,39 @@ const load = (route: Place[]) => route.reduce((t, p, i) => t + p.minutes + (i ? 
  * inside a time budget, respects closed days, and threads breakfast, lunch and snack stops near the route.
  */
 export function buildPlan(city: City, input: PlanInput): Plan {
-  const cap = input.pace === "relaxed" ? 330 : 450;
+  const baseCap = input.pace === "relaxed" ? 330 : input.pace === "balanced" ? 390 : 450;
+  const capOf = (d: number) => input.late?.[d]?.cap ?? baseCap;
   const interests = input.interests.length ? input.interests : (["heritage"] as Interest[]);
   const hub: LL = [city.center[1], city.center[0]];
+  const weight = (p: Place) => (p.priority ?? 0) + (input.boost?.(p) ?? 0);
   let pool = city.places
-    .filter((p) => p.kind === "sight" && (p.tags.some((t) => interests.includes(t)) || p.id === input.mustSee))
-    .sort((a, b) => Number(b.id === input.mustSee) - Number(a.id === input.mustSee) || (b.priority ?? 0) - (a.priority ?? 0));
+    .filter((p) => p.kind === "sight" && ((input.pick ? input.pick(p) : p.tags.some((t) => interests.includes(t))) || p.id === input.mustSee))
+    .sort((a, b) => Number(b.id === input.mustSee) - Number(a.id === input.mustSee) || weight(b) - weight(a));
   const foods = city.places.filter((p) => p.kind === "food");
   const usedFood = new Set<string>();
   const warnings = new Set<string>();
 
   const trip = pool.find((p) => p.dayTrip);
   pool = pool.filter((p) => !p.dayTrip);
-  const useTrip = !!trip && input.days >= 2 && (interests.includes("heritage") || input.mustSee === trip.id);
+  const useTrip = !!trip && input.days >= 2 && input.dayTrips !== false && (interests.includes("heritage") || input.mustSee === trip.id);
   const wd = (d: number) => (input.startWeekday + d) % 7;
   // The day trip goes last, unless that leaves a must-see closed on every city day (the Taj on a Friday)
   let tripDay = -1;
   if (useTrip && trip) {
     const all = Array.from({ length: input.days }, (_, d) => d);
     const stars = pool.filter((p) => (p.priority ?? 0) >= 5);
-    tripDay = [...all].reverse().find((t) => !trip.closed.includes(wd(t)) && stars.every((p) => all.some((d) => d !== t && !p.closed.includes(wd(d))))) ?? input.days - 1;
+    tripDay = [...all].reverse().find((t) => !input.late?.[t] && !trip.closed.includes(wd(t)) && stars.every((p) => all.some((d) => d !== t && !p.closed.includes(wd(d))))) ?? input.days - 1;
   }
 
   // One loop per city day
   const groups = Array.from({ length: input.days }, (_, d) => d).filter((d) => d !== tripDay).map((d) => ({ index: d, weekday: wd(d), route: [] as Place[] }));
   const placed = new Set<Place>();
+  const near = (route: Place[], p: Place) => !input.spread || !route.length || route.some((r) => km(r.ll, p.ll) <= input.spread!);
   const put = (g: (typeof groups)[number], p: Place) => {
+    if (!near(g.route, p)) return false;
     const { at } = bestInsert(hub, g.route, p);
     const next = [...g.route.slice(0, at), p, ...g.route.slice(at)];
-    if (load(next) > cap) return false;
+    if (load(next) > capOf(g.index)) return false;
     g.route = next;
     placed.add(p);
     return true;
@@ -122,7 +141,7 @@ export function buildPlan(city: City, input: PlanInput): Plan {
     if (placed.has(p)) continue;
     const options = groups
       .filter((g) => !p.closed.includes(g.weekday))
-      .map((g) => ({ g, score: bestInsert(hub, g.route, p).cost + 4 * (load(g.route) / cap) }))
+      .map((g) => ({ g, score: bestInsert(hub, g.route, p).cost + 4 * (load(g.route) / capOf(g.index)) }))
       .sort((a, b) => a.score - b.score);
     options.some(({ g }) => put(g, p));
   }
@@ -130,14 +149,14 @@ export function buildPlan(city: City, input: PlanInput): Plan {
   // Fold a light day into another when it fits there, so no day is left with a lone stop
   for (const g of [...groups].sort((a, b) => load(a.route) - load(b.route))) {
     if (!g.route.length) continue;
-    const others = groups.filter((o) => o !== g && o.route.length && g.route.every((p) => !p.closed.includes(o.weekday)));
+    const others = groups.filter((o) => o !== g && o.route.length && g.route.every((p) => !p.closed.includes(o.weekday) && near(o.route, p)));
     for (const o of others.sort((a, b) => load(a.route) - load(b.route))) {
       let route = o.route;
       for (const p of g.route) {
         const { at } = bestInsert(hub, route, p);
         route = [...route.slice(0, at), p, ...route.slice(at)];
       }
-      if (load(route) <= cap) { o.route = route; g.route = []; break; }
+      if (load(route) <= capOf(o.index)) { o.route = route; g.route = []; break; }
     }
   }
 
@@ -183,7 +202,7 @@ export function buildPlan(city: City, input: PlanInput): Plan {
       usedFood.clear(); usedBefore.forEach((id) => usedFood.add(id));
       foodToday = 0;
       const stops: Stop[] = [];
-      let t = input.pace === "relaxed" ? 9 * 60 : 8 * 60 + 30;
+      let t = input.late?.[g.index]?.start ?? input.dayStart ?? (input.pace === "relaxed" ? 9 * 60 : 8 * 60 + 30);
       let pos: LL = hub;
       let late: Place | null = null;
       const add = (p: Place, minutes: number) => {
@@ -200,7 +219,8 @@ export function buildPlan(city: City, input: PlanInput): Plan {
         t += minutes;
         pos = p.ll;
       };
-      const breakfast = nearFood("b", hub, chosen[0].ll, t);
+      // No breakfast stop on a day that starts after a long journey
+      const breakfast = t < 11 * 60 ? nearFood("b", hub, chosen[0].ll, t) : null;
       if (breakfast) add(breakfast, breakfast.minutes);
       let lunch = false;
       for (const s of chosen) {

@@ -1,6 +1,8 @@
 "use client";
 
+import { useContext } from "react";
 import type { Place } from "@/data/types";
+import Heart, { CityIdContext } from "../saved/Heart";
 import Thumb from "./Thumb";
 import { groupOf, KIND, priceText } from "./kinds";
 
@@ -14,7 +16,18 @@ interface Props {
 }
 
 /** A place in the list: photo, kind, name, area, price, and the dishes to order when the menu is known. */
-export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid", selected }: Props) {
+export default function PlaceCard(props: Props) {
+  const city = useContext(CityIdContext);
+  if (!city) return <Card {...props} />;
+  return (
+    <div className="relative h-full">
+      <Card {...props} hearted />
+      <Heart city={city} place={props.place.id} name={props.place.name} size="sm" className={`absolute z-[1] ${props.variant === "row" ? "top-2 right-2" : "top-2.5 right-2.5"}`} />
+    </div>
+  );
+}
+
+function Card({ place: p, onOpen, onHover, variant = "grid", selected, hearted }: Props & { hearted?: boolean }) {
   const k = KIND[groupOf(p)];
   const top = (p.priority ?? 0) >= 5;
   const label = p.kind === "sight" ? p.label ?? "Sight" : k.label;
@@ -25,8 +38,8 @@ export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid",
         style={{ background: k.tint }} className={`group flex h-full w-full gap-3 rounded-[20px] p-2 text-left ring-1 transition-shadow ${selected ? "ring-2 ring-[var(--ink)]" : "ring-[var(--line)]"}`}>
         <Thumb place={p} width={240} showDish={false} className="h-[96px] w-[96px] shrink-0 rounded-[14px]" />
         <span className="flex min-w-0 flex-1 flex-col py-1 pr-1">
-          <span className="flex items-center gap-1.5 text-[11.5px] font-semibold" style={{ color: k.text }}>{label}{top && <span className="text-[var(--ink)]">· ★ Top pick</span>}</span>
-          <span className="mt-0.5 line-clamp-2 text-[15px] leading-snug font-semibold text-[var(--ink)]">{p.name}</span>
+          <span className={`flex items-center gap-1.5 text-[11.5px] font-semibold ${hearted ? "pr-8" : ""}`} style={{ color: k.text }}>{label}{top && <span className="text-[var(--ink)]">· ★ Top pick</span>}</span>
+          <span className={`mt-0.5 line-clamp-2 text-[15px] leading-snug font-semibold text-[var(--ink)] ${hearted ? "pr-6" : ""}`}>{p.name}</span>
           <span className="truncate text-[12.5px] text-[var(--mute)]">{p.area}</span>
           <span className="mt-auto flex items-baseline gap-1 pt-1">
             <span className="num text-[14px] font-semibold text-[var(--ink)]">{priceText(p)}</span>
@@ -51,7 +64,7 @@ export default function PlaceCard({ place: p, onOpen, onHover, variant = "grid",
         <Thumb place={p} className="aspect-[4/3]" />
         <div className="absolute inset-x-2.5 top-2.5 flex items-start justify-between gap-2">
           <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11.5px] font-semibold shadow-sm" style={{ color: k.text }}>{label}</span>
-          {top && <span className="rounded-full bg-[var(--ink)] px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">★ Top pick</span>}
+          {top && <span className={`rounded-full bg-[var(--ink)] ${hearted ? "mr-10" : ""} px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm`}>★ Top pick</span>}
         </div>
         <span className="num absolute right-2.5 bottom-2.5 rounded-full bg-white/95 px-2.5 py-1 text-[13px] font-semibold text-[var(--ink)] shadow-sm">
           {priceText(p)}{p.cost ? <span className="font-normal text-[var(--mute)]"> {per}</span> : null}
