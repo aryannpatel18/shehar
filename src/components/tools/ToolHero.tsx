@@ -7,6 +7,7 @@ export const TOOLS: { href: string; label: string }[] = [
   { href: "/crawl", label: "Food crawl" },
   { href: "/getaways", label: "Getaways" },
   { href: "/compare", label: "Compare" },
+  { href: "/plan", label: "Plan a trip" },
 ];
 
 /** Colourful header for the tool pages (Saved, Near me and the rest), with the site nav. */
