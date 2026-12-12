@@ -84,6 +84,9 @@ export default function Planner({ city, plan, day, mustSee, onPlan, onDay, onCit
         <option value="high">Anything, cafes and restaurants too</option>
       </select>
       <div className="mt-7"><button className="btn-primary w-full justify-center" onClick={go}>{plan ? "Rebuild my plan" : "Build my plan"}</button></div>
+      <a href={`/plan?city=${city.id}`} className="mt-3 block rounded-[14px] bg-[var(--paper2)] px-4 py-3 text-[14.5px] text-[var(--ink2)] transition-colors hover:bg-[var(--line)]">
+        <b className="font-semibold text-[var(--ink)]">More cities, more options?</b> The full trip planner does routes across India, budgets, group size, drag-and-drop days and cost estimates. <span className="font-semibold text-[var(--accent)]">Open it →</span>
+      </a>
 
       {plan && (
         <motion.div id="plan-result" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.2, 0.8, 0.2, 1] }} className="mt-8 scroll-mt-3 border-t border-[var(--line)] pt-6">

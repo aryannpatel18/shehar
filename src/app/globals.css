@@ -151,6 +151,14 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
   .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 }
 
+/* Trip planner: option cards turn dark when picked */
+.pc-on .pc-mute { color: rgb(255 255 255 / .78); }
+.pc-on .pc-acc { color: var(--brass-lt); }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
+
 /* Saved places: a heart badge on the pin */
 .pin-heart { position: absolute; top: -7px; right: -9px; width: 22px; height: 22px; border-radius: 999px; background: #fff; display: none; place-items: center; box-shadow: 0 3px 8px rgba(0,0,0,.3); }
 .pin-heart svg { width: 13px; height: 13px; fill: #ff3d6e; }
