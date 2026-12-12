@@ -22,7 +22,10 @@ export default function OfflineView() {
     <div className="mx-auto max-w-[1180px] px-[max(5vw,20px)] pb-24">
       <div className="relative z-10 -mt-8 flex flex-wrap items-center gap-x-8 gap-y-3 rounded-[26px] bg-[var(--card)] p-5 shadow-[0_24px_60px_-30px_rgba(12,58,66,.6)] ring-1 ring-[var(--line)] md:p-6">
         <Stat label="Cities saved" value={String(saved.length)} />
-        <Stat label="Space used" value={use ? `${Math.round(use.used / 1e6)} MB` : "–"} />
+        <div>
+          <Stat label="Space used in total" value={use ? `${Math.round(use.used / 1e6)} MB` : "–"} />
+          <p className="mt-1 max-w-[24ch] text-[12px] leading-snug text-[var(--mute)]">Includes the app and map files every city shares, plus places you&apos;ve browsed.</p>
+        </div>
         <p className="max-w-[52ch] flex-1 text-[14.5px] leading-relaxed text-[var(--ink2)]">
           {online ? "Save a city before you travel. Its 3D map, places, prices, hours and lead photos will open without signal. Saved hearts and lists always work offline." : "You're offline right now. The cities below marked Ready will open."}
         </p>
@@ -32,7 +35,7 @@ export default function OfflineView() {
         <section className="mt-10">
           <h2 className="font-display text-[34px] leading-none">Ready offline</h2>
           <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {saved.map((c) => <Row key={c.id} id={c.id} info={`Saved ${new Date(packs[c.id].at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · ${packs[c.id].mb} MB`} ready />)}
+            {saved.map((c) => <Row key={c.id} id={c.id} info={`Saved ${new Date(packs[c.id].at).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} · ${packs[c.id].mb} MB of its own`} ready />)}
           </ul>
         </section>
       )}
