@@ -11,6 +11,7 @@ import TrailStrip from "@/components/home/TrailStrip";
 import DishCarousel from "@/components/home/DishCarousel";
 import NightTeaser from "@/components/home/NightTeaser";
 import CostCompare from "@/components/home/CostCompare";
+import ToolsBand from "@/components/home/ToolsBand";
 import { homeCities, homeDishes, homeTrails, landmarkModels, moods, nightCities } from "@/lib/home";
 import { getGuide } from "@/data/guides";
 import { CITIES, getCity } from "@/data";
@@ -50,6 +51,7 @@ export default function Home() {
       <DishCarousel dishes={homeDishes(24)} />
       <NightTeaser cities={nightCities(10)} />
       <CostCompare cities={cities} />
+      <ToolsBand />
 
       <section id="guide" className="mx-auto max-w-[1280px] scroll-mt-6 px-[max(5vw,20px)] pt-[clamp(72px,10vw,136px)] pb-[clamp(72px,10vw,136px)]">
         <div className="border-b border-[var(--line)] pb-6">
