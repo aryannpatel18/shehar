@@ -7,6 +7,7 @@ export const TOOLS: { href: string; label: string }[] = [
   { href: "/crawl", label: "Food crawl" },
   { href: "/getaways", label: "Getaways" },
   { href: "/compare", label: "Compare" },
+  { href: "/offline", label: "Offline" },
   { href: "/plan", label: "Plan a trip" },
 ];
 

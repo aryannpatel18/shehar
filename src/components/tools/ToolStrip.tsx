@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { City } from "@/data/types";
 import { useSaved } from "@/lib/saved";
 import { HeartIcon } from "../saved/Heart";
+import OfflineButton from "../offline/OfflineButton";
 
 /** Swipeable row of shortcuts at the top of a city's list: saved places and the trip tools. */
 export default function ToolStrip({ city }: { city: City }) {
@@ -24,6 +25,7 @@ export default function ToolStrip({ city }: { city: City }) {
           {t.icon}{t.label}
         </Link>
       ))}
+      <OfflineButton city={city} />
     </nav>
   );
 }

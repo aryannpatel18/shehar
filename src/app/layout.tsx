@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Inter_Tight } from "next/font/google";
 import "./globals.css";
+import ServiceWorker from "@/components/offline/ServiceWorker";
 
 const display = Instrument_Serif({ variable: "--font-display", subsets: ["latin"], weight: "400", style: ["normal", "italic"] });
 const text = Inter_Tight({ variable: "--font-text", subsets: ["latin"] });
@@ -17,7 +18,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <link rel="preconnect" href="https://tiles.openfreemap.org" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://s3.amazonaws.com" />
       </head>
-      <body className="min-h-full bg-[var(--paper)]">{children}</body>
+      <body className="min-h-full bg-[var(--paper)]">{children}<ServiceWorker /></body>
     </html>
   );
 }
