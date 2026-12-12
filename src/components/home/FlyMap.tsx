@@ -27,20 +27,25 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
   // Rendered only in the browser, so the motion setting can be read straight away
   const [playing, setPlaying] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [onScreen, setOnScreen] = useState(false);
+  const [seen, setSeen] = useState(false);
   const [ready, setReady] = useState(false);
+  // True once the visitor has dragged, zoomed or picked a city: the tour stops and the map is theirs
+  const [exploring, setExploring] = useState(false);
+  const playRef = useRef(playing);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const city = i >= 0 ? cities[i] : null;
 
-  // Build the map once the section comes near the screen
+  // Build the map once the section comes near the screen, and keep it
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting), { rootMargin: "200px 0px" });
+    const io = new IntersectionObserver(([e]) => { setOnScreen(e.isIntersecting); if (e.isIntersecting) setSeen(true); }, { rootMargin: "200px 0px" });
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
   useEffect(() => {
-    if (!onScreen || map.current || !box.current) return;
+    if (!seen || map.current || !box.current) return;
     const narrow = window.innerWidth < 700;
     const style = dioramaStyle(models as unknown as Place[]);
     // Borders, so India reads as India when zoomed out
@@ -53,56 +58,75 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
       center: INDIA.center,
       zoom: narrow ? INDIA.zoom - 0.6 : INDIA.zoom,
       pitch: 25,
-      interactive: false,
+      // Visitors can explore it, but page scrolling still wins: zoom needs Ctrl + scroll, and two fingers on phones
+      cooperativeGestures: true,
+      minZoom: 3,
       maxPitch: 75,
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       attributionControl: { compact: true, customAttribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>' },
     });
     map.current = m;
+    m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
     m.on("load", () => {
       m.addLayer(new LandmarkLayer(models as unknown as Place[]));
       setReady(true);
     });
-    // Big labelled dots for every city; they fade once the camera is down at street level
+    // Any move the visitor makes takes over from the tour
+    const takeOver = (e: { originalEvent?: unknown }) => { if (e.originalEvent) { playRef.current = false; setPlaying(false); setExploring(true); clearTimeout(timer.current); } };
+    for (const ev of ["dragstart", "zoomstart", "rotatestart", "pitchstart"] as const) m.on(ev, takeOver);
+    // Big labelled dots for every city: a click flies there; the card then opens the city
     cities.forEach((c, n) => {
-      const el = document.createElement("a");
-      el.href = `/${c.id}`;
+      const el = document.createElement("button");
+      el.type = "button";
       el.className = "fly-dot";
+      el.setAttribute("aria-label", `Fly to ${c.name}`);
       el.style.setProperty("--c", c.color);
       el.style.setProperty("--d", `${n * 40}ms`);
       el.innerHTML = `<span class="fly-dot-pip"></span><span class="fly-dot-name">${c.name}</span>`;
+      el.addEventListener("click", (e) => { e.stopPropagation(); playRef.current = false; setPlaying(false); setExploring(true); setI(n); });
       new maplibregl.Marker({ element: el, anchor: "left", offset: [-9, 0] }).setLngLat(c.center).addTo(m);
     });
     const zoomClass = () => box.current?.classList.toggle("fly-close", m.getZoom() > 8.5);
     m.on("zoom", zoomClass);
     return () => { m.remove(); map.current = null; };
-  }, [onScreen, cities, models]);
+  }, [seen, cities, models]);
 
-  // The tour: fly to the next city, turn slowly over it, then move on
+  const next = () => setI((n) => (n + 1) % cities.length);
+
+  // Fly to the chosen city (or back out over India), turn slowly, and move on while the tour plays
   useEffect(() => {
     const m = map.current;
-    if (!m || !ready || !onScreen) return;
+    if (!m || !ready) return;
     let stop = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const next = () => setI((n) => (n + 1) % cities.length);
-    if (i < 0) {
-      if (playing) timer = setTimeout(next, 1600);
-      return () => clearTimeout(timer);
+    const narrow = window.innerWidth < 700;
+    if (i < 0) m.flyTo({ center: INDIA.center, zoom: narrow ? INDIA.zoom - 0.6 : INDIA.zoom, pitch: 25, bearing: 0, duration: 3200, essential: true });
+    else {
+      const c = cities[i];
+      m.flyTo({ center: c.center, zoom: Math.min(c.zoom, 14.6) - 0.3, pitch: 62, bearing: c.bearing - 25, duration: 5200, curve: 1.7, essential: true });
     }
-    const c = cities[i];
-    m.flyTo({ center: c.center, zoom: Math.min(c.zoom, 14.6) - 0.3, pitch: 62, bearing: c.bearing - 25, duration: 5200, curve: 1.7, essential: true });
     m.once("moveend", () => {
-      if (stop) return;
-      m.easeTo({ bearing: c.bearing + 15, duration: HOLD, easing: (t) => t });
-      if (playing) timer = setTimeout(next, HOLD);
+      if (stop || !playRef.current || i < 0) return;
+      m.easeTo({ bearing: cities[i].bearing + 15, duration: HOLD, easing: (t) => t });
+      timer.current = setTimeout(next, HOLD);
     });
-    return () => { stop = true; clearTimeout(timer); m.stop(); };
-  }, [i, ready, playing, onScreen, cities]);
+    return () => { stop = true; clearTimeout(timer.current); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [i, ready, cities]);
 
+  // Pause when off screen or paused; resume moves straight on to the next city
+  useEffect(() => {
+    const on = playing && onScreen;
+    playRef.current = on;
+    if (!on) { clearTimeout(timer.current); return; }
+    if (ready) { timer.current = setTimeout(next, 800); return () => clearTimeout(timer.current); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playing, onScreen, ready]);
+
+  const backToIndia = () => { playRef.current = false; setPlaying(false); setI(-1); };
   const go = (d: number) => setI((n) => (Math.max(n, d < 0 ? 0 : -1) + d + cities.length) % cities.length);
 
   return (
-    <section aria-label="Fly across India" className="relative isolate overflow-hidden bg-[#0c3a42] text-white">
+    <section id="fly" aria-label="Fly across India" className="relative scroll-mt-0 isolate overflow-hidden bg-[#0c3a42] text-white">
       <div ref={box} style={{ position: "relative" }} className="fly-map h-[min(92svh,860px)] min-h-[560px] w-full bg-[#3fa9e6]" />
       {/* Soft edges so the map melts into the page */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#0c3a42] via-[#0c3a42]/60 to-transparent" />
@@ -113,10 +137,13 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
         <h2 className="font-display mt-3 max-w-[18ch] text-[clamp(36px,5vw,64px)] leading-[0.98] tracking-[-0.025em] [text-shadow:0_2px_24px_rgba(12,58,66,.6)]">
           {cities.length} cities, every one in <em className="text-[var(--brass-lt)]">3D</em>
         </h2>
+        <p className="mt-4 inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full bg-black/25 px-4 py-2 text-[13.5px] font-medium text-white/95 backdrop-blur">
+          <span className="hidden md:inline">👆 Drag to explore</span><span aria-hidden className="hidden md:inline">·</span><span className="hidden md:inline">Ctrl + scroll to zoom</span><span className="md:hidden">👆 Two fingers to move</span><span aria-hidden>·</span><span>Tap a city to fly in</span>
+        </p>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-5 px-[max(5vw,20px)] pb-8 md:pb-12">
-        <div className="-mx-3 min-h-[150px] max-w-[min(100%,540px)] rounded-[22px] bg-[#0c3a42]/70 px-3 py-3 backdrop-blur-sm md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto flex max-w-[1280px] flex-wrap items-end justify-between gap-5 px-[max(5vw,20px)] pb-8 md:pb-12">
+        <div className="pointer-events-auto -mx-3 min-h-[150px] max-w-[min(100%,540px)] rounded-[22px] bg-[#0c3a42]/70 px-3 py-3 backdrop-blur-sm md:mx-0 md:bg-transparent md:p-0 md:backdrop-blur-none">
           <AnimatePresence mode="wait">
             {city ? (
               <motion.div key={city.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
@@ -131,14 +158,22 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
               </motion.div>
             ) : (
               <motion.p key="intro" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-[40ch] text-[17px] leading-[1.6] text-white/90">
-                Sit back for a quick tour. The map drops into each city so you can see its forts, temples and palaces rise up.
+                {exploring
+                  ? "Look around, then tap any city dot to fly there."
+                  : "Sit back for a quick tour, or take over: drag the map and tap any city to fly in and see its forts, temples and palaces rise up."}
               </motion.p>
             )}
           </AnimatePresence>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="pointer-events-auto flex items-center gap-2">
+          {!playing && (
+            <button onClick={() => { setPlaying(true); setExploring(false); }} className="hidden min-h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)] sm:inline-flex">
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>Resume tour
+            </button>
+          )}
+          <CtrlButton label="Back to all of India" onClick={backToIndia}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></CtrlButton>
           <CtrlButton label="Previous city" onClick={() => go(-1)}><path d="M15 5l-7 7 7 7" /></CtrlButton>
-          <CtrlButton label={playing ? "Pause tour" : "Play tour"} onClick={() => setPlaying((p) => !p)}>
+          <CtrlButton label={playing ? "Pause tour" : "Play tour"} onClick={() => { setPlaying((p) => !p); setExploring(false); }}>
             {playing ? <path d="M9 5v14M15 5v14" /> : <path d="M8 5l11 7-11 7z" fill="currentColor" />}
           </CtrlButton>
           <CtrlButton label="Next city" onClick={() => go(1)}><path d="M9 5l7 7-7 7" /></CtrlButton>

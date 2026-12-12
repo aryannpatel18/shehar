@@ -137,7 +137,7 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
 @keyframes pin-glow { 50% { box-shadow: 0 0 0 5px rgba(255,210,122,.18), 0 0 30px 10px rgba(255,186,73,.38), 0 10px 18px -6px rgba(0,0,0,.5); } }
 
 /* Home page flying map: a labelled dot per city */
-.fly-dot { display: flex; align-items: center; gap: 6px; text-decoration: none; transition: opacity .5s var(--ease-out); }
+.fly-dot { background: none; border: 0; padding: 0; cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none; transition: opacity .5s var(--ease-out); }
 .fly-dot-pip { animation: pin-drop .8s var(--ease-out) both; animation-delay: var(--d, 0ms); width: 14px; height: 14px; border-radius: 999px; background: var(--c); border: 2.5px solid #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--c) 35%, transparent), 0 4px 10px rgba(0,0,0,.3); }
 .fly-dot-name { font: 600 12.5px/1 var(--font-text), system-ui, sans-serif; color: #14171c; background: rgba(255,255,255,.92); padding: 4px 8px; border-radius: 999px; box-shadow: 0 4px 12px -4px rgba(0,0,0,.35); white-space: nowrap; }
 .fly-close .fly-dot { opacity: 0; pointer-events: none; }
@@ -150,3 +150,6 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
   .marquee-rev { animation-direction: reverse; }
   .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 }
+
+.fly-dot:hover .fly-dot-name, .fly-dot:focus-visible .fly-dot-name { background: #14171c; color: #fff; }
+@media (max-width: 699px) { .fly-map .maplibregl-ctrl-top-right { display: none; } }

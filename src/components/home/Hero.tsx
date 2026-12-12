@@ -54,11 +54,8 @@ export default function Hero({ gems }: { gems: number }) {
           </div>
         </nav>
 
-        <motion.p {...rise(0.05, 10)} className="eyebrow mt-[clamp(48px,11vh,120px)] !text-[var(--brass-lt)]">
-          {CITIES.map((c) => c.name).join(" · ")}
-        </motion.p>
         <motion.h1 {...rise(0.15, 24)}
-          className="font-display mt-5 max-w-[14ch] text-[clamp(50px,8vw,112px)] leading-[0.95] tracking-[-0.025em] text-balance">
+          className="font-display mt-[clamp(48px,11vh,120px)] max-w-[14ch] text-[clamp(50px,8vw,112px)] leading-[0.95] tracking-[-0.025em] text-balance">
           See the city <em className="text-[var(--brass-lt)]">before</em> you get there
         </motion.h1>
         <motion.p {...rise(0.35)} className="mt-7 max-w-[44ch] text-[17px] leading-[1.6] text-white/85 md:text-[18px]">
@@ -71,6 +68,7 @@ export default function Hero({ gems }: { gems: number }) {
           <Link href="/hidden-gems" className="group inline-flex min-h-12 items-center gap-2 rounded-full bg-[var(--brass-lt)] px-5 text-[15px] font-semibold text-[var(--ink)] shadow-[0_10px_30px_-10px_rgba(246,196,83,.7)] transition-colors hover:bg-white">
             <span aria-hidden>✦</span>{gems} hidden gems locals love <span aria-hidden className="transition-transform group-hover:translate-x-1">→</span>
           </Link>
+          <a href="#fly" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/45 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-[var(--night)]">Explore the 3D map of India</a>
           <a href="#when" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/45 px-5 text-[15px] font-semibold text-white transition-colors hover:bg-white hover:text-[var(--night)]">Where to go this month</a>
         </motion.div>
         <motion.dl {...rise(0.65, 10)} className="mt-9 flex flex-wrap gap-x-10 gap-y-3 text-white">
