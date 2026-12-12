@@ -104,7 +104,7 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
         if (near.length > 1 && m.getZoom() < 7) {
           const b = near.reduce((bb, o) => bb.extend(o.center), new maplibregl.LngLatBounds(near[0].center, near[0].center));
           if (arrivedRef.current !== iRef.current) { cut.current = true; setLost(iRef.current); }
-          m.fitBounds(b, { padding: window.innerWidth < 700 ? 50 : 140, maxZoom: 8.2, pitch: 30, bearing: 0, duration: 1800 });
+          m.fitBounds(b, { padding: window.innerWidth < 700 ? { top: 70, bottom: 70, left: 40, right: 100 } : { top: 140, bottom: 140, left: 140, right: 200 }, maxZoom: 8.2, pitch: 30, bearing: 0, duration: 1800 });
           return;
         }
         setLost(-1);
