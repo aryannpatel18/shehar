@@ -41,7 +41,10 @@ export default function MiniMap({ points, me, route = false, onPick, className =
       pending.current = null;
     });
     map.current = m;
-    return () => { m.remove(); map.current = null; ready.current = false; };
+    // The box can change size after the map is made (layout settling, phone rotation)
+    const ro = new ResizeObserver(() => m.resize());
+    ro.observe(box.current);
+    return () => { ro.disconnect(); m.remove(); map.current = null; ready.current = false; };
   }, []);
 
   useEffect(() => {
