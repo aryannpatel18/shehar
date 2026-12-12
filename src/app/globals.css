@@ -175,3 +175,6 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
 .mini-pin b { font: 700 13px var(--font-text), sans-serif; }
 .me-dot { width: 18px; height: 18px; border-radius: 999px; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(26,115,232,.25), 0 2px 6px rgba(0,0,0,.35); animation: me-pulse 2s ease-out infinite; }
 @keyframes me-pulse { 50% { box-shadow: 0 0 0 14px rgba(26,115,232,.08), 0 2px 6px rgba(0,0,0,.35); } }
+.fly-far .fly-dot-name { opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.fly-far .fly-dot:hover, .fly-far .fly-dot:focus-visible { z-index: 5; }
+.fly-far .fly-dot:hover .fly-dot-name, .fly-far .fly-dot:focus-visible .fly-dot-name { opacity: 1; transform: none; }

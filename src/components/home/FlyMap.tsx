@@ -33,7 +33,12 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
   const [exploring, setExploring] = useState(false);
   const playRef = useRef(playing);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const city = i >= 0 ? cities[i] : null;
+  const [tiles, setTiles] = useState(false);
+  const [arrived, setArrived] = useState(-1);
+  // The city whose flight the visitor cut short, so its card stays hidden
+  const [lost, setLost] = useState(-2);
+  const iRef = useRef(-1), arrivedRef = useRef(-1), cut = useRef(false);
+  const city = i >= 0 && lost !== i ? cities[i] : null;
 
   // Build the map once the section comes near the screen, and keep it
   useEffect(() => {
@@ -67,12 +72,19 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
     });
     map.current = m;
     m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
-    m.on("load", () => {
+    // The tour can start as soon as the style is in; tiles may take a while on a slow connection
+    m.once("style.load", () => {
       m.addLayer(new LandmarkLayer(models as unknown as Place[]));
       setReady(true);
     });
+    m.once("load", () => setTiles(true));
     // Any move the visitor makes takes over from the tour
-    const takeOver = (e: { originalEvent?: unknown }) => { if (e.originalEvent) { playRef.current = false; setPlaying(false); setExploring(true); clearTimeout(timer.current); } };
+    const takeOver = (e: { originalEvent?: unknown }) => {
+      if (!e.originalEvent) return;
+      playRef.current = false; setPlaying(false); setExploring(true); clearTimeout(timer.current);
+      // Stopped partway through a flight: the card should not name a city the camera never reached
+      if (arrivedRef.current !== iRef.current) { cut.current = true; setLost(iRef.current); }
+    };
     for (const ev of ["dragstart", "zoomstart", "rotatestart", "pitchstart"] as const) m.on(ev, takeOver);
     // Big labelled dots for every city: a click flies there; the card then opens the city
     cities.forEach((c, n) => {
@@ -83,10 +95,25 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
       el.style.setProperty("--c", c.color);
       el.style.setProperty("--d", `${n * 40}ms`);
       el.innerHTML = `<span class="fly-dot-pip"></span><span class="fly-dot-name">${c.name}</span>`;
-      el.addEventListener("click", (e) => { e.stopPropagation(); playRef.current = false; setPlaying(false); setExploring(true); setI(n); });
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        playRef.current = false; setPlaying(false); setExploring(true); clearTimeout(timer.current);
+        // Cities that sit on top of each other when zoomed out: zoom in on the group first so each can be picked
+        const at = m.project(c.center);
+        const near = cities.filter((o) => { const p = m.project(o.center); return Math.hypot(p.x - at.x, p.y - at.y) < 30; });
+        if (near.length > 1 && m.getZoom() < 7) {
+          const b = near.reduce((bb, o) => bb.extend(o.center), new maplibregl.LngLatBounds(near[0].center, near[0].center));
+          if (arrivedRef.current !== iRef.current) { cut.current = true; setLost(iRef.current); }
+          m.fitBounds(b, { padding: 140, maxZoom: 7.5, pitch: 30, bearing: 0, duration: 1800 });
+          return;
+        }
+        setLost(-1);
+        setI(n);
+      });
       new maplibregl.Marker({ element: el, anchor: "left", offset: [-9, 0] }).setLngLat(c.center).addTo(m);
     });
-    const zoomClass = () => box.current?.classList.toggle("fly-close", m.getZoom() > 8.5);
+    const zoomClass = () => { const z = m.getZoom(); box.current?.classList.toggle("fly-close", z > 8.5); box.current?.classList.toggle("fly-far", z < 5); };
+    zoomClass();
     m.on("zoom", zoomClass);
     return () => { m.remove(); map.current = null; };
   }, [seen, cities, models]);
@@ -98,6 +125,8 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
     const m = map.current;
     if (!m || !ready) return;
     let stop = false;
+    iRef.current = i;
+    cut.current = false;
     const narrow = window.innerWidth < 700;
     if (i < 0) m.flyTo({ center: INDIA.center, zoom: narrow ? INDIA.zoom - 0.6 : INDIA.zoom, pitch: 25, bearing: 0, duration: 3200, essential: true });
     else {
@@ -105,7 +134,10 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
       m.flyTo({ center: c.center, zoom: Math.min(c.zoom, 14.6) - 0.3, pitch: 62, bearing: c.bearing - 25, duration: 5200, curve: 1.7, essential: true });
     }
     m.once("moveend", () => {
-      if (stop || !playRef.current || i < 0) return;
+      if (stop || cut.current) return;
+      arrivedRef.current = i;
+      setArrived(i);
+      if (!playRef.current || i < 0) return;
       m.easeTo({ bearing: cities[i].bearing + 15, duration: HOLD, easing: (t) => t });
       timer.current = setTimeout(next, HOLD);
     });
@@ -122,12 +154,19 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, onScreen, ready]);
 
-  const backToIndia = () => { playRef.current = false; setPlaying(false); setI(-1); };
-  const go = (d: number) => setI((n) => (Math.max(n, d < 0 ? 0 : -1) + d + cities.length) % cities.length);
+  const backToIndia = () => { playRef.current = false; setPlaying(false); setLost(-2); setI(-1); };
+  const go = (d: number) => { setLost(-1); setI((n) => (Math.max(n, d < 0 ? 0 : -1) + d + cities.length) % cities.length); };
 
   return (
     <section id="fly" aria-label="Fly across India" className="relative scroll-mt-0 isolate overflow-hidden bg-[#0c3a42] text-white">
       <div ref={box} style={{ position: "relative" }} className="fly-map h-[min(92svh,860px)] min-h-[560px] w-full bg-[#3fa9e6]" />
+      {!tiles && (
+        <div aria-live="polite" className="pointer-events-none absolute inset-0 grid place-items-center">
+          <span className="flex items-center gap-2.5 rounded-full bg-[#0c3a42]/80 px-5 py-2.5 text-[14.5px] font-semibold text-white backdrop-blur">
+            <span className="h-2.5 w-2.5 animate-ping rounded-full bg-[var(--brass-lt)]" />Loading the map…
+          </span>
+        </div>
+      )}
       {/* Soft edges so the map melts into the page */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#0c3a42] via-[#0c3a42]/60 to-transparent" />
       <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-[#0c3a42] via-[#0c3a42]/80 to-transparent" />
@@ -148,7 +187,7 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
             {city ? (
               <motion.div key={city.id} initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }}>
                 <p className="flex items-center gap-2 text-[13px] font-semibold tracking-[.12em] text-white/85 uppercase">
-                  <span className="h-2.5 w-2.5 rounded-full ring-2 ring-white/80" style={{ background: city.color }} />Now over {city.state}
+                  <span className="h-2.5 w-2.5 rounded-full ring-2 ring-white/80" style={{ background: city.color }} />{arrived === i ? `Now over ${city.state}` : `Flying to ${city.name}…`}
                 </p>
                 <p className="font-display mt-2 text-[clamp(48px,7vw,88px)] leading-[0.9] [text-shadow:0_2px_30px_rgba(12,58,66,.7)]">{city.name}</p>
                 <p className="mt-3 text-[16px] text-white/90">{city.landmark} · <span className="num">{city.food}</span> food spots · <span className="num">{city.sights}</span> sights</p>
@@ -167,15 +206,13 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
         </div>
         <div className="pointer-events-auto flex items-center gap-2">
           {!playing && (
-            <button onClick={() => { setPlaying(true); setExploring(false); }} className="hidden min-h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)] sm:inline-flex">
+            <button onClick={() => { setPlaying(true); setExploring(false); }} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-5 text-[15px] font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--brass-lt)]">
               <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden><path d="M8 5l11 7-11 7z" fill="currentColor" /></svg>Resume tour
             </button>
           )}
           <CtrlButton label="Back to all of India" onClick={backToIndia}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></CtrlButton>
           <CtrlButton label="Previous city" onClick={() => go(-1)}><path d="M15 5l-7 7 7 7" /></CtrlButton>
-          <CtrlButton label={playing ? "Pause tour" : "Play tour"} onClick={() => { setPlaying((p) => !p); setExploring(false); }}>
-            {playing ? <path d="M9 5v14M15 5v14" /> : <path d="M8 5l11 7-11 7z" fill="currentColor" />}
-          </CtrlButton>
+          {playing && <CtrlButton label="Pause tour" onClick={() => setPlaying(false)}><path d="M9 5v14M15 5v14" /></CtrlButton>}
           <CtrlButton label="Next city" onClick={() => go(1)}><path d="M9 5l7 7-7 7" /></CtrlButton>
         </div>
       </div>
