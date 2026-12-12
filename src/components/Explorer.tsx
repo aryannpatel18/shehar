@@ -21,6 +21,8 @@ import { resolveTrail, TRAIL_STYLE } from "@/lib/trails";
 import { TrailDetail, TrailList } from "./guide/Trails";
 import { DishDetail, DishRow } from "./guide/Dishes";
 import CityGuide, { AreaDetail } from "./guide/CityGuide";
+import { CityIdContext } from "./saved/Heart";
+import ToolStrip from "./tools/ToolStrip";
 
 // Start downloading the map code as soon as this module loads, in parallel with hydration
 const loadMap = () => import("./map/CityMap");
@@ -174,6 +176,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
         <DishDetail key={openDish.id} city={city} dish={openDish} index={dishIndex} onBack={() => setDish(null)} onPlace={select} />
       ) : (
         <motion.div key="list" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <ToolStrip city={city} />
           {filters}
           {!list.length && <p className="py-10 text-center text-[var(--mute)]">Nothing here at this budget yet. Try a wider one.</p>}
           {filter === "all" && budget === "any" && sort === "top" ? (
@@ -220,6 +223,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
   const onSearch = (c: string, p: string) => (c === city.id ? select(p) : router.push(`/${c}?place=${p}`));
 
   return (
+    <CityIdContext.Provider value={city.id}>
     <div className="relative h-dvh overflow-hidden bg-[var(--paper2)]">
       <div className="absolute inset-0">
         <CityMap city={city} selected={selected} visible={visible} plan={tab === "plan" ? plan : null} planDay={day} onSelect={select}
@@ -296,6 +300,7 @@ export default function Explorer({ cityId }: { cityId: string }) {
         </>
       )}
     </div>
+    </CityIdContext.Provider>
   );
 }
 

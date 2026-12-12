@@ -7,6 +7,10 @@ import FoodPhotos from "./FoodPhotos";
 import Gallery from "./Gallery";
 import Thumb from "../explore/Thumb";
 import TopItems from "./TopItems";
+import Heart from "../saved/Heart";
+import SaveMenu from "../saved/SaveMenu";
+import { ShareButton } from "../share/ShareCard";
+import { placeCard } from "@/lib/look";
 
 export default function PlaceDetail({ city, place, onBack, onPlan, tags = [] }: { city: City; place: Place; onBack: () => void; onPlan: () => void; tags?: string[] }) {
   const food = place.kind === "food";
@@ -16,7 +20,10 @@ export default function PlaceDetail({ city, place, onBack, onPlan, tags = [] }: 
       <p className="eyebrow mt-2" style={{ color: food ? "var(--accent)" : "var(--brass)" }}>
         {food ? (place.style === "cafe" ? "Cafe" : "Street food") : place.label ?? (place.model ? labelFor(place.model.kind) : "Sight")}
       </p>
-      <h2 className="font-display mt-2 text-[40px] leading-[1] tracking-[-0.025em]">{place.name}</h2>
+      <div className="mt-2 flex items-start justify-between gap-3">
+        <h2 className="font-display text-[40px] leading-[1] tracking-[-0.025em]">{place.name}</h2>
+        <Heart city={city.id} place={place.id} name={place.name} size="lg" />
+      </div>
       <p className="mt-2 text-[var(--mute)]">{place.area}, {city.name}</p>
       {tags.length > 0 && (
         <p className="mt-3 flex flex-wrap gap-2">
@@ -43,7 +50,9 @@ export default function PlaceDetail({ city, place, onBack, onPlan, tags = [] }: 
       </dl>
       <div className="mt-7 flex flex-wrap gap-2.5">
         <button onClick={onPlan} className="btn-primary">Plan a trip with this</button>
+        <SaveMenu city={city.id} place={place.id} />
         <a className="btn-ghost" target="_blank" rel="noopener" href={directionsUrl(place, city)}>Directions ↗</a>
+        <ShareButton card={() => placeCard(city, place)} />
       </div>
     </motion.div>
   );
