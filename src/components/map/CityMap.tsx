@@ -9,6 +9,7 @@ import type { NightGuide } from "@/data/guides";
 import type { ResolvedStop } from "@/lib/trails";
 import { dioramaStyle, themePaint, themeSky } from "./style";
 import { LandmarkLayer } from "./landmarkLayer";
+import { useSaved } from "@/lib/saved";
 
 // MapLibre's worker is served from public/ (copied there by scripts/copy-maplibre-worker.mjs)
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -97,7 +98,7 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
       const el = document.createElement("button");
       el.className = `pin pin-${p.kind}${p.style === "cafe" ? " pin-cafe" : ""}${p.dayTrip ? " pin-far" : ""}`;
       el.setAttribute("aria-label", p.name);
-      el.innerHTML = `<span class="pin-label">${escapeHtml(p.name)}</span><span class="pin-head">${icon(p)}</span><span class="pin-stick"></span>`;
+      el.innerHTML = `<span class="pin-label">${escapeHtml(p.name)}</span><span class="pin-head">${icon(p)}</span><span class="pin-stick"></span><span class="pin-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.6s-7.6-4.6-9.4-9.6C1.4 7.6 3.6 4.4 7 4.4c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.2 4.4 6.6-1.8 5-9.4 9.6-9.4 9.6z"/></svg></span>`;
       el.style.setProperty("--d", `${reduce ? 0 : 1600 + i * 60}ms`);
       el.addEventListener("click", (e) => { e.stopPropagation(); onSelectRef.current(p.id); });
       // Keep pin presses away from the map's drag handlers, whose inertia would cancel the fly-to
@@ -129,6 +130,16 @@ export default function CityMap({ city, selected, visible, plan, planDay, onSele
     const ms = markers.current;
     return () => { cancelAnimationFrame(raf); declutterRef.current = () => {}; ms.clear(); m.remove(); map.current = null; layer.current = null; ready.current = false; };
   }, [city]);
+
+  // Saved places wear a small heart on their pin
+  const saved = useSaved();
+  useEffect(() => {
+    const ids = new Set(saved.items.filter((i) => i.city === city.id).map((i) => i.place));
+    for (const [id, { el, p }] of markers.current) {
+      el.classList.toggle("is-saved", ids.has(id));
+      el.setAttribute("aria-label", ids.has(id) ? `${p.name} (saved)` : p.name);
+    }
+  }, [saved, city]);
 
   // Selection, filter and plan or trail numbering on the pins
   useEffect(() => {
