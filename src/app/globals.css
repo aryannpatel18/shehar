@@ -150,3 +150,11 @@ body { background: var(--paper); color: var(--ink); font-family: var(--font-text
   .marquee-rev { animation-direction: reverse; }
   .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
 }
+
+/* Trip planner: option cards turn dark when picked */
+.pc-on .pc-mute { color: rgb(255 255 255 / .78); }
+.pc-on .pc-acc { color: var(--brass-lt); }
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; }
+}
