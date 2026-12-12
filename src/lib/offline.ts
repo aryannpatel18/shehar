@@ -36,21 +36,20 @@ const lon2x = (lon: number, z: number) => Math.floor(((lon + 180) / 360) * 2 ** 
 const lat2y = (lat: number, z: number) => { const r = (lat * Math.PI) / 180; return Math.floor(((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** z); };
 
 /** Map area to keep: every in-town place, plus about 1.5 km around. */
-function cityBox(city: City): [[number, number], [number, number]] {
+function cityBox(city: City, pad = 0.014): [[number, number], [number, number]] {
   const pts = city.places.filter((p) => !p.dayTrip).map((p) => p.ll);
   const lats = pts.map((p) => p[0]), lngs = pts.map((p) => p[1]);
-  const pad = 0.014;
   return [[Math.min(...lats) - pad, Math.min(...lngs) - pad], [Math.max(...lats) + pad, Math.max(...lngs) + pad]];
 }
 
-function tileList(city: City, template: string, minZ: number, maxZ: number): string[] {
-  const [[s, w], [n, e]] = cityBox(city);
+function tileList(city: City, template: string, minZ: number, maxZ: number, pad?: number, cap = MAX_TILES): string[] {
+  const [[s, w], [n, e]] = cityBox(city, pad);
   const urls: string[] = [];
   for (let z = minZ; z <= maxZ; z++) {
     const x0 = lon2x(w, z), x1 = lon2x(e, z), y0 = lat2y(n, z), y1 = lat2y(s, z);
     const count = (x1 - x0 + 1) * (y1 - y0 + 1);
     // Big, spread-out places (Goa) stop at a lower zoom rather than download thousands of tiles
-    if (urls.length + count > MAX_TILES && z > 12) break;
+    if (urls.length + count > cap && z > 12) break;
     for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) urls.push(template.replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y)));
   }
   return urls;
@@ -60,7 +59,9 @@ function tileList(city: City, template: string, minZ: number, maxZ: number): str
 async function packUrls(city: City): Promise<{ pages: string[]; tiles: string[]; photos: string[] }> {
   const tj = await fetch("https://tiles.openfreemap.org/planet").then((r) => r.json() as Promise<{ tiles: string[]; maxzoom?: number }>);
   const tiles = tileList(city, tj.tiles[0], 8, Math.min(tj.maxzoom ?? 14, 14));
-  if (city.hills) tiles.push(...tileList(city, "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", 9, 12));
+  // Terrain: up to z13, the closest zoom the map asks for (see DEM_SOURCES in map/style.ts), with a wider margin
+  // because the tilted 3D view looks out past the last place
+  if (city.hills) tiles.push(...tileList(city, "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png", 8, 13, 0.06, 400));
   const pages = [`/${city.id}`, "/", "/saved", "/near", "/crawl", "/offline", "/getaways", "/compare"];
   const photos = city.places.filter((p) => p.wiki).slice(0, 80).map((p) => `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(p.wiki!.replace(/ /g, "_"))}`);
   return { pages, tiles, photos };
