@@ -104,7 +104,7 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
         if (near.length > 1 && m.getZoom() < 7) {
           const b = near.reduce((bb, o) => bb.extend(o.center), new maplibregl.LngLatBounds(near[0].center, near[0].center));
           if (arrivedRef.current !== iRef.current) { cut.current = true; setLost(iRef.current); }
-          m.fitBounds(b, { padding: 140, maxZoom: 7.5, pitch: 30, bearing: 0, duration: 1800 });
+          m.fitBounds(b, { padding: window.innerWidth < 700 ? 50 : 140, maxZoom: 8.2, pitch: 30, bearing: 0, duration: 1800 });
           return;
         }
         setLost(-1);
@@ -135,6 +135,10 @@ export default function FlyMap({ cities, models }: { cities: HomeCity[]; models:
     }
     m.once("moveend", () => {
       if (stop || cut.current) return;
+      // A drag can end the flight before the drag itself is reported, so only count it as arrived when the camera got there
+      const target = i < 0 ? INDIA.center : cities[i].center;
+      const c0 = m.getCenter();
+      if (Math.hypot(c0.lng - target[0], c0.lat - target[1]) > 0.03) { cut.current = true; setLost(i); return; }
       arrivedRef.current = i;
       setArrived(i);
       if (!playRef.current || i < 0) return;
